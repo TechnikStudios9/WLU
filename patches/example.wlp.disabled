@@ -1,0 +1,11 @@
+# Example micropatch definition (rename to *.wlp to enable). This is a TEMPLATE, not a real fix:
+# the hash is deliberately wrong, so the engine will report "different build" and touch nothing.
+#   edit <hex offset> <expected bytes> -> <new bytes>     (lengths must match)
+patch EXAMPLE-0000
+title Template - does nothing
+os 7
+arch x64
+file %SystemRoot%\System32\example.dll
+sha256-before 0000000000000000000000000000000000000000000000000000000000000000
+edit 1a40 74 05 -> eb 05
+end

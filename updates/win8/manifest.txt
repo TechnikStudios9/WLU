@@ -1,0 +1,3 @@
+# Windows 8 (RTM) is out of support; Microsoft's path is the free upgrade to 8.1. This only carries the SMBv1 fix (MS17-010).
+# KB4012598 covers Windows 8, XP, Vista; get the build for your OS from the Microsoft Update Catalog.
+KB4012598 windows8-rt-kb4012598-%ARCH%.msu -

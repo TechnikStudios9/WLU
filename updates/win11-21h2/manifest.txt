@@ -1,0 +1,3 @@
+# Windows 11 21h2: Microsoft has ended security updates for this version (Home/Pro). Its supported path is upgrading
+# to a current Windows 11 release. No hotfix chain is listed here because none can be verified; add lines as
+#   <KB> <file> <sha256 or ->      (%ARCH% becomes x86/x64) if you hold specific packages.

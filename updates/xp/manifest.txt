@@ -1,0 +1,2 @@
+# XP SP3: MS17-010 (SMBv1 / EternalBlue) custom support fix. File name is language specific; adjust to your download.
+KB4012598 windowsxp-kb4012598-x86-custom-enu.exe -

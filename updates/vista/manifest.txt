@@ -1,0 +1,2 @@
+# Vista: MS17-010 (SMBv1 / EternalBlue). Get the file for your edition from the Microsoft Update Catalog.
+KB4012598 windows6.0-kb4012598-%ARCH%.msu -

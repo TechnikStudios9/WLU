@@ -1,0 +1,8 @@
+# <KB> <file in this folder> <sha256 or ->      %ARCH% becomes x86 / x64. Order matters. Reboot between batches if told to.
+# Download each file from https://www.catalog.update.microsoft.com (search the KB number) into this folder.
+# Chain per Microsoft support pages; verify against the KB article for your edition/language before relying on it.
+KB3020369 windows6.1-kb3020369-%ARCH%.msu -
+KB3125574 windows6.1-kb3125574-v4-%ARCH%.msu -
+KB3138612 windows6.1-kb3138612-%ARCH%.msu -
+KB3140245 windows6.1-kb3140245-%ARCH%.msu -
+KB4474419 windows6.1-kb4474419-v3-%ARCH%.msu -

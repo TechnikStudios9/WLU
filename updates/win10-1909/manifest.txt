@@ -1,0 +1,2 @@
+# Windows 10 1909 (build 18363): standard editions no longer receive security updates. Upgrade to a supported release where you can.
+# No hotfix chain is listed because none can be verified. Add lines as: <KB> <file> <sha256 or ->   (%ARCH% becomes x86/x64)

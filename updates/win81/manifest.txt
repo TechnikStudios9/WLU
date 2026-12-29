@@ -1,0 +1,6 @@
+# Windows 8.1 servicing chain: KB2919442 -> KB2919355 (required before later servicing stacks) -> KB3021910 -> KB3173424
+# Download from https://www.catalog.update.microsoft.com into this folder. Adjust file names to what you downloaded.
+KB2919442 windows8.1-kb2919442-%ARCH%.msu -
+KB2919355 windows8.1-kb2919355-%ARCH%.msu -
+KB3021910 windows8.1-kb3021910-%ARCH%.msu -
+KB3173424 windows8.1-kb3173424-%ARCH%.msu -
