@@ -1,0 +1,3 @@
+# <KB> <file in this folder> <sha256 or -> [installer arguments...]
+# No verified update chain is listed for this OS: Microsoft's update services for it have been shut down for many years.
+# If you hold specific hotfix packages, list them here, with the silent switches that package documents.

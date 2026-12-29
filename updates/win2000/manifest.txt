@@ -1,0 +1,6 @@
+# <KB> <file in this folder> <sha256 or -> [installer arguments...]
+# Windows 2000 needs Service Pack 4 first. Update Rollup 1 v2 for Windows 2000 SP4 (KB891861) bundles the security fixes
+# released between SP4 and April 2005. Download both from Microsoft's archives. Silent-install switches are NOT
+# assumed: add them after the hash once you have confirmed them with the package's /? output, e.g.
+#   KB891861 Windows2000-KB891861-x86-ENU.EXE - /passive /norestart
+# KB891861 Windows2000-KB891861-x86-ENU.EXE -

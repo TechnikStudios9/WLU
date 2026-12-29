@@ -1,0 +1,10 @@
+# Template, not a real fix (rename to *.wlp to enable; the all-zero hash means it can never match a real file).
+#   edit <hex offset> <expected bytes> -> <new bytes>      lengths must match
+#   file paths may use %WINDIR% and %SYSDIR% (System32 on NT/2000, SYSTEM on 9x)
+patch EXAMPLE-0000
+title Template - does nothing
+os 98se me 2000
+file %SYSDIR%\example.dll
+sha256-before 0000000000000000000000000000000000000000000000000000000000000000
+edit 1a40 74 05 -> eb 05
+end
