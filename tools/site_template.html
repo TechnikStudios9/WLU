@@ -124,6 +124,9 @@ options: --media &lt;folder with setup.exe&gt;  --force  --ignore-warnings</pre>
 </tbody></table></div>
 <p style="margin-top:12px">Install by running the file. On NT 4.0 and 2000, log on as an administrator first. On these versions you can check a download's SHA-256 with <span class="mono">WLU2-Setup-win2000.exe hash WLU2-Setup-win2000.exe</span>, which prints the hash without changing anything. Auto-updates check the signed feed at every logon. Commands are the same as WLU's, with <span class="mono">wlu2</span> in place of <span class="mono">wlu</span>. To remove it, run <span class="mono">wlu2.exe uninstall</span> from the WLU2 folder in Program Files.</p>
 
+<h2 id="control-center">WLU Control Center (update center)</h2>
+<p>One small program that finds WLU and WLU2 on this PC and runs their status, update, re-apply, feature-update, feed and uninstall commands, asking before anything changes. Windows XP and newer, run as administrator. Untested on real Windows.</p>
+<table><tr><td><strong>WLU Control Center</strong><span class="sub">XP and newer</span></td><td class="mono">WLU-Control-Center.exe<br><span class="sub">@@CCKB@@</span></td><td class="mono hash">@@CCSHA@@</td><td><a class="btn" href="WLU-Control-Center.exe" download>Download</a></td></tr></table>
 <h2>Install</h2>
 <ol>
 <li>Download the installer for your Windows version (for Windows 10 and 11, the one for your exact version) and check its SHA-256 (below).</li>

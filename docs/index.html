@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WLU download</title>
+<meta name="claude:search" content="Download page for WLU, a free Windows Legacy Update micropatcher with a separate installer for Windows XP, Vista, 7, 8 and 8.1. It detects your Windows version, highlights the matching installer, and lists file sizes, SHA-256 checksums, install steps and known limits. Plain light and dark page with a table of downloads.">
+<style>
+/* layout idea: one narrow column, detected-OS card first, then the full table, then verify/limits as plain text */
+:root{--bg:#f4f5f2;--panel:#ffffff;--ink:#1b2320;--muted:#59655f;--line:#d6dbd5;--accent:#0b6b4f;--accent-ink:#ffffff;--warn:#8a5a00;--warn-bg:#fff4d6;
+--display:Georgia,"Times New Roman",serif;--body:"Segoe UI",Tahoma,Arial,sans-serif;--mono:Consolas,"Lucida Console",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--panel:#1b2220;--ink:#e6ece8;--muted:#9aa8a1;--line:#2f3a36;--accent:#3ecf9e;--accent-ink:#06261b;--warn:#f0c36a;--warn-bg:#2d2511;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--panel:#1b2220;--ink:#e6ece8;--muted:#9aa8a1;--line:#2f3a36;--accent:#3ecf9e;--accent-ink:#06261b;--warn:#f0c36a;--warn-bg:#2d2511;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font:700 2rem/1.15 var(--display);margin:0 0 4px;text-wrap:balance}
+h2{font:700 1.2rem/1.2 var(--display);margin:36px 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+.nav{margin:0 0 14px}.nav a{color:var(--accent)}
+.lead{color:var(--muted);font-size:1.05rem}
+.mono{font-family:var(--mono);font-size:.85rem}
+.sub{display:block;color:var(--muted);font-size:.85rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin:22px 0}
+.card.detected{border-left:5px solid var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:9px 18px;border-radius:4px;border:0}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus,a:focus{outline:3px solid var(--ink);outline-offset:2px}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+tr.match td{background:rgba(11,107,79,.10)}
+.hash{word-break:break-all;max-width:300px}
+.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:14px 18px;margin:22px 0}
+.warn strong{color:inherit}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:.85rem/1.5 var(--mono)}
+ul,ol{padding-left:22px;max-width:68ch}li{margin-bottom:6px}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>WLU, Windows Legacy Update</h1>
+<p class="nav mono"><a href="#classic">XP to 8.1</a> · <a href="#win10">Windows 10</a> · <a href="#win11">Windows 11</a> · <a href="#features">Feature updates</a> · <a href="#wlu2">WLU2: 95 to 2000</a></p>
+<p class="lead">A free micropatcher for Windows XP, Vista, 7, 8 and 8.1, plus older Windows 10 versions (21H2 and earlier) and Windows 11 versions 21H2 to 24H2. Its sister project WLU2, in the last section below, covers Windows 95 through 2000. It applies reversible security hardening, installs official Microsoft hotfixes you supply, and applies signed micropatches as they are published. Each Windows version has its own installer.</p>
+
+<div class="card detected" id="detected">
+  <strong id="det-title">Choose the installer that matches your Windows version</strong>
+  <p id="det-text" style="margin-top:6px">Your version could not be detected. Pick your Windows version from the table below. Each installer refuses to run on any other version.</p>
+  <span id="det-btn"></span>
+</div>
+
+<div class="warn"><strong>Read before installing.</strong> These installers were cross-compiled and have <strong>not yet been run on real Windows</strong>. They carry an Authenticode signature, but from a <strong>self-signed WLU certificate, not one from a trusted authority</strong>, so Windows still shows "unknown publisher" and SmartScreen or your antivirus may warn. The certificate's SHA-256 fingerprint is 80:47:F1:3A:EB:6F:1E:27:02:26:4E:F1:59:9B:39:D6:1D:27:23:7C:1A:A0:BC:C8:18:27:E4:C5:8B:B9:B5:F0 (compare it under the file's Properties, Digital Signatures). Windows XP-era systems may not read SHA-256 signatures. Make a restore point or VM snapshot first. No binary micropatches are published yet; today the installer applies the hardening set and can install Microsoft hotfixes you download yourself.</div>
+
+<h2 id="classic">Windows XP to 8.1</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Windows version</th><th>File</th><th>SHA-256</th><th></th></tr></thead>
+<tbody>
+<tr id="row-xp"><td><strong>Windows XP</strong><span class="sub">SP3, 32-bit and x64 Edition</span></td><td class="mono">WLU-Setup-xp.exe<br><span class="sub">193 KB</span></td><td class="mono hash">ac7ed2628e70cc80bdebe399e71e0fd37d256200bda0477a516844f399825f37</td><td><a class="btn" href="WLU-Setup-xp.exe" download>Download</a></td></tr>
+<tr id="row-vista"><td><strong>Windows Vista</strong><span class="sub">32-bit and 64-bit</span></td><td class="mono">WLU-Setup-vista.exe<br><span class="sub">193 KB</span></td><td class="mono hash">98b7b6648d19ef7bd78282be11e4b2ef92f6b167260698218205ac2e2a883abd</td><td><a class="btn" href="WLU-Setup-vista.exe" download>Download</a></td></tr>
+<tr id="row-win7"><td><strong>Windows 7</strong><span class="sub">SP1, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win7.exe<br><span class="sub">193 KB</span></td><td class="mono hash">c8ec36e287b4b77dd94c9fd1d2fb2ab19f6b5484176915158e770dd413cc87a3</td><td><a class="btn" href="WLU-Setup-win7.exe" download>Download</a></td></tr>
+<tr id="row-win8"><td><strong>Windows 8</strong><span class="sub">32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win8.exe<br><span class="sub">193 KB</span></td><td class="mono hash">4f473c5a440cf79ead0de467e6798b635eb4cbd4d669b6384bafbf2dd6bd8a0a</td><td><a class="btn" href="WLU-Setup-win8.exe" download>Download</a></td></tr>
+<tr id="row-win81"><td><strong>Windows 8.1</strong><span class="sub">32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win81.exe<br><span class="sub">193 KB</span></td><td class="mono hash">623600e27a273a8db510421c3f0b8408675c5ee6d8899ad2b1a2238cc8e39240</td><td><a class="btn" href="WLU-Setup-win81.exe" download>Download</a></td></tr>
+</tbody></table></div>
+
+<h2 id="win10">Windows 10: older versions, 21H2 and earlier</h2>
+<p>This section covers Windows 10 versions 1507 through 21H2 (13 releases). Microsoft no longer services these in their standard (Home, Pro, Enterprise, Education) editions. Each installer checks the exact build number and refuses to run on anything else. That includes Windows 10 22H2, which is the last Windows 10 release and is not covered by WLU, and every Windows 11 version except those in the Windows 11 section.</p>
+<div class="warn"><strong>LTSC, LTSB and IoT editions are excluded automatically.</strong> Windows 10 Enterprise LTSC 2019 (build 17763, same as 1809) is supported to January 2029; Enterprise LTSC 2021 and IoT Enterprise LTSC 2021 (build 19044, same as 21H2) to January 2027 and January 2032, per <a href="https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2029">Microsoft's lifecycle pages</a>. Every Windows 10 and 11 installer reads the PC's edition from the registry and refuses to change LTSB/LTSC, IoT and Windows Server editions (also when the edition cannot be read). There is no override switch; use Microsoft's updates on those. This check has not been run on real Windows yet.</div>
+<div class="card">
+<strong>Find your version first.</strong>
+<p style="margin-top:6px">Press <span class="mono">Win + R</span>, type <span class="mono">winver</span> and press Enter. Match the version and build number to the table. Your browser cannot tell Windows 10 from Windows 11 or read the build, so this page cannot pick one for you.</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Windows 10 version</th><th>File</th><th>SHA-256</th><th></th></tr></thead>
+<tbody>
+<tr id="row-win10-1507"><td><strong>Windows 10 version 1507 (July 2015)</strong><span class="sub">Build 10240, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1507.exe<br><span class="sub">194 KB</span></td><td class="mono hash">795fed4f0735c8287a79b75d5d697c3a9a79700d167b39c08a59aec52f43b723</td><td><a class="btn" href="WLU-Setup-win10-1507.exe" download>Download</a></td></tr>
+<tr id="row-win10-1511"><td><strong>Windows 10 version 1511 (November Update)</strong><span class="sub">Build 10586, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1511.exe<br><span class="sub">194 KB</span></td><td class="mono hash">7f5d73aadff63464fcebbe8054944a5da6ed156470e88a3b419c29d28eced065</td><td><a class="btn" href="WLU-Setup-win10-1511.exe" download>Download</a></td></tr>
+<tr id="row-win10-1607"><td><strong>Windows 10 version 1607 (Anniversary Update)</strong><span class="sub">Build 14393, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1607.exe<br><span class="sub">194 KB</span></td><td class="mono hash">e9567d3082e9bddd9585ed839588a37899cd4c2befc0fb8a79954489a5786819</td><td><a class="btn" href="WLU-Setup-win10-1607.exe" download>Download</a></td></tr>
+<tr id="row-win10-1703"><td><strong>Windows 10 version 1703 (Creators Update)</strong><span class="sub">Build 15063, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1703.exe<br><span class="sub">194 KB</span></td><td class="mono hash">75489a28fff585b81d153d9b82ab2e2200bb917d4c40c514d218f689f7e73e40</td><td><a class="btn" href="WLU-Setup-win10-1703.exe" download>Download</a></td></tr>
+<tr id="row-win10-1709"><td><strong>Windows 10 version 1709 (Fall Creators Update)</strong><span class="sub">Build 16299, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1709.exe<br><span class="sub">194 KB</span></td><td class="mono hash">de17296468636c020e0891662db5e6927dfc53db231fb5e7e75d13273c1bb34f</td><td><a class="btn" href="WLU-Setup-win10-1709.exe" download>Download</a></td></tr>
+<tr id="row-win10-1803"><td><strong>Windows 10 version 1803 (April 2018 Update)</strong><span class="sub">Build 17134, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1803.exe<br><span class="sub">194 KB</span></td><td class="mono hash">583cd699f40e61fd9ba75b4929f1451e797d85a653d4c7e6b0b5c1c314697a02</td><td><a class="btn" href="WLU-Setup-win10-1803.exe" download>Download</a></td></tr>
+<tr id="row-win10-1809"><td><strong>Windows 10 version 1809 (October 2018 Update)</strong><span class="sub">Build 17763, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1809.exe<br><span class="sub">194 KB</span></td><td class="mono hash">9ab11359691bb6ee06c703772531b24aeffa518e9ce220ba67064cef01148048</td><td><a class="btn" href="WLU-Setup-win10-1809.exe" download>Download</a></td></tr>
+<tr id="row-win10-1903"><td><strong>Windows 10 version 1903 (May 2019 Update)</strong><span class="sub">Build 18362, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1903.exe<br><span class="sub">194 KB</span></td><td class="mono hash">134d6263831db8ab9a9e67ea85336201f53bf272b76eaea85434103e12e876ae</td><td><a class="btn" href="WLU-Setup-win10-1903.exe" download>Download</a></td></tr>
+<tr id="row-win10-1909"><td><strong>Windows 10 version 1909 (November 2019 Update)</strong><span class="sub">Build 18363, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-1909.exe<br><span class="sub">194 KB</span></td><td class="mono hash">4554d64ba3d9dd9245c80683a72ae63a057b11f1955b4e77e92667a7e6197d1b</td><td><a class="btn" href="WLU-Setup-win10-1909.exe" download>Download</a></td></tr>
+<tr id="row-win10-2004"><td><strong>Windows 10 version 2004 (May 2020 Update)</strong><span class="sub">Build 19041, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-2004.exe<br><span class="sub">194 KB</span></td><td class="mono hash">c98818e47991447420048733a6abec7e43efd0e40dd3a78eef10e280ab5c25af</td><td><a class="btn" href="WLU-Setup-win10-2004.exe" download>Download</a></td></tr>
+<tr id="row-win10-20h2"><td><strong>Windows 10 version 20H2</strong><span class="sub">Build 19042, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-20h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">b3358073423f8aaf9f7bec8dad08fe0424a32cc96582ea71e258e5562f2455da</td><td><a class="btn" href="WLU-Setup-win10-20h2.exe" download>Download</a></td></tr>
+<tr id="row-win10-21h1"><td><strong>Windows 10 version 21H1</strong><span class="sub">Build 19043, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-21h1.exe<br><span class="sub">194 KB</span></td><td class="mono hash">71691a82f80ce6e3386d5baeeabd4f455a17a66b628eeb1250777d5a4b13bd28</td><td><a class="btn" href="WLU-Setup-win10-21h1.exe" download>Download</a></td></tr>
+<tr id="row-win10-21h2"><td><strong>Windows 10 version 21H2</strong><span class="sub">Build 19044, 32-bit and 64-bit</span></td><td class="mono">WLU-Setup-win10-21h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">798fec8f316e2142e07356bc6508ae9b46554953d33e1aae7c8f64c80fd58c32</td><td><a class="btn" href="WLU-Setup-win10-21h2.exe" download>Download</a></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">These versions are many years behind on patches, and WLU's hardening and signed micropatches do not close that gap. Upgrading to a supported Windows release is the real fix. As with the other installers, nothing here has been run on real Windows, Smart App Control blocks unsigned programs when it is on, and no binary micropatches are published yet.</p>
+
+<h2 id="win11">Windows 11: special versions 21H2, 22H2, 23H2 and 24H2 only</h2>
+<p>Microsoft has ended security updates for these four Windows 11 versions in Home and Pro editions (24H2 on October 13, 2026). Enterprise and Education editions of 23H2 and 24H2 may still be serviced, so check Microsoft's lifecycle page before using WLU on those. WLU has a separate installer for each one. Each checks the exact Windows build number and refuses to run on anything else, including Windows 10 and Windows 11 25H2 or newer, which Microsoft still supports.</p>
+<div class="card">
+<strong>Find your version first.</strong>
+<p style="margin-top:6px">Press <span class="mono">Win + R</span>, type <span class="mono">winver</span> and press Enter. Match the version and build to the table: 21H2 is build 22000, 22H2 is build 22621, 23H2 is build 22631, 24H2 is build 26100 (25H2 is build 26200 and is not supported by WLU). Your browser cannot tell Windows 10 from Windows 11 or read the build, so this page cannot pick one for you.</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Windows 11 version</th><th>File</th><th>SHA-256</th><th></th></tr></thead>
+<tbody>
+<tr id="row-win11-21h2"><td><strong>Windows 11 version 21H2</strong><span class="sub">Build 22000, 64-bit (x64 and ARM64)</span></td><td class="mono">WLU-Setup-win11-21h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">4f31dd2384183b0f83272332f5d82c46967de4c6aa0cdb40fdcd8aece1891dca</td><td><a class="btn" href="WLU-Setup-win11-21h2.exe" download>Download</a></td></tr>
+<tr id="row-win11-22h2"><td><strong>Windows 11 version 22H2</strong><span class="sub">Build 22621, 64-bit (x64 and ARM64)</span></td><td class="mono">WLU-Setup-win11-22h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">dc6564b3585c6ddcdb2cffe93615ef9076c438f5373cd1c8b1c28a3fa3603580</td><td><a class="btn" href="WLU-Setup-win11-22h2.exe" download>Download</a></td></tr>
+<tr id="row-win11-23h2"><td><strong>Windows 11 version 23H2</strong><span class="sub">Build 22631, 64-bit (x64 and ARM64)</span></td><td class="mono">WLU-Setup-win11-23h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">f599b52f39a215c5b31d32b44dedc0c4b19df81b9bd04fb7df3f532dbe384902</td><td><a class="btn" href="WLU-Setup-win11-23h2.exe" download>Download</a></td></tr>
+<tr id="row-win11-24h2"><td><strong>Windows 11 version 24H2</strong><span class="sub">Build 26100, 64-bit (x64 and ARM64)</span></td><td class="mono">WLU-Setup-win11-24h2.exe<br><span class="sub">194 KB</span></td><td class="mono hash">e3760b2f5f052cd9d3c6d7ba0c04c62fad152c704a0647d8ffd2fb6434e2baff</td><td><a class="btn" href="WLU-Setup-win11-24h2.exe" download>Download</a></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Upgrading to a supported Windows 11 release is the better fix when you can. WLU applies the same reversible hardening (SMBv1 off, SSL 2.0/3.0 off, LLMNR off, RDP needs NLA, AutoRun off) and the same signed micropatch feed, and it is not a replacement for Microsoft updates. If <strong>Smart App Control</strong> is on, Windows blocks unsigned programs such as these installers (<a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">Microsoft's FAQ</a>); you would have to turn it off to run them.</p>
+
+<h2 id="features">Feature updates</h2>
+<p>Besides security hardening, every WLU installer can move the PC to the next release Microsoft offers for it: service packs, small "enablement" packages, or a full in-place upgrade. Run <span class="mono">wlu features</span> to see what applies to your PC, whether the files are in place, and what each step needs. WLU never bundles or downloads Microsoft's packages: you download them from Microsoft (the Update Catalog, or Microsoft's installation media) and WLU runs them with the documented switches.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>You are on</th><th>WLU offers</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>Windows XP (32-bit) before SP3</td><td>Service Pack 3, KB936929</td><td>Package in the <span class="mono">features</span> folder</td></tr>
+<tr><td>Windows Vista without SP1, or SP1</td><td>SP1 first, then SP2, KB948465</td><td>Microsoft requires SP1 before SP2. Its SP2 switches are not documented, so it runs with its own windows</td></tr>
+<tr><td>Windows 7 without SP1</td><td>Service Pack 1, KB976932</td><td>Package in the <span class="mono">features</span> folder</td></tr>
+<tr><td>Windows 8</td><td>Windows 8.1</td><td>Manual: Microsoft Store or 8.1 media. WLU only tells you</td></tr>
+<tr><td>Windows 10 2004, 20H2, 21H1, 21H2</td><td>Windows 10 22H2, KB5015684</td><td>Enablement package: small, one restart, latest cumulative update first</td></tr>
+<tr><td>Windows 10 1507 to 1909</td><td>Windows 10 22H2</td><td>In-place upgrade from Microsoft's media (versions before 2004 cannot use an enablement package)</td></tr>
+<tr><td>Windows 11 21H2 or 23H2</td><td>Current Windows 11 release</td><td>In-place upgrade from Microsoft's media</td></tr>
+<tr><td>Windows 11 22H2</td><td>Current Windows 11 release, or 23H2 (KB5027397)</td><td>Media upgrade is recommended: 23H2 is out of support for Home and Pro too</td></tr>
+<tr><td>Windows 11 24H2</td><td>Windows 11 25H2, KB5054156</td><td>Enablement package; needs cumulative update KB5064081 or later</td></tr>
+</tbody></table></div>
+<pre>wlu features                          show the plan for this PC
+wlu features install                  run the recommended step (asks first)
+wlu features install --step &lt;id&gt;      run another listed step
+wlu features check --media D:\        compatibility scan only, installs nothing
+options: --media &lt;folder with setup.exe&gt;  --force  --ignore-warnings</pre>
+<p>Packages and media go in a <span class="mono">features</span> folder next to <span class="mono">wlu.exe</span> (media in <span class="mono">features\media</span>), or use <span class="mono">--media</span>. In-place upgrades replace your Windows version, take a long time and restart the PC: make a full backup first, because WLU cannot undo them. WLU refuses to start one with less than 20 GB free unless you pass <span class="mono">--force</span>. Windows 11 media still enforces Microsoft's hardware requirements. After an upgrade, run the WLU installer for the new version if it is still one WLU covers; your settings are kept. This feature has not been run on real Windows, like the rest of WLU. WLU2 (Windows 95 to 2000) only handles service packs: <span class="mono">wlu2 features</span>.</p>
+
+<h2 id="wlu2">WLU2: Windows 95, 98, 98 SE, Me, NT 4.0 and 2000</h2>
+<p>WLU2 is the sister project for the oldest Windows versions. It has the same design as WLU (reversible hardening, a micropatch engine, official hotfix installer and a signed patch feed) but is rebuilt from scratch, because these systems cannot run WLU's code. Each installer runs only on its own Windows version, and tells Windows XP and newer users to use WLU instead.</p>
+<div class="warn"><strong>Read before installing.</strong> WLU2 has <strong>not been run on real Windows</strong> yet; only its version detection, patch engine and signature code are unit-tested. It is signed with the same self-signed certificate (fingerprint under the WLU box above); older systems may not read the signature. These systems have been unsupported for many years and cannot use modern TLS, so keep them off untrusted networks: WLU2 reduces risk, it does not make them safe. No binary micropatches are published yet.</div>
+<div class="card">
+<strong>Find your version first.</strong>
+<p style="margin-top:6px">Right-click <span class="mono">My Computer</span>, choose <span class="mono">Properties</span> and read the General tab. It shows the version, and "Second Edition" appears for Windows 98 SE. On Windows NT 4.0 and 2000, run <span class="mono">winver</span> from the Start menu's Run box.</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Windows version</th><th>File</th><th>SHA-256</th><th></th></tr></thead>
+<tbody>
+<tr id="row-wlu2-win95"><td><strong>Windows 95</strong><span class="sub">All releases including OSR2, 32-bit</span></td><td class="mono">WLU2-Setup-win95.exe<br><span class="sub">89 KB</span></td><td class="mono hash">b66c7ed9739850c25724f6695748312759f5500db96949070e634d023cd3d298</td><td><a class="btn" href="WLU2-Setup-win95.exe" download>Download</a></td></tr>
+<tr id="row-wlu2-win98"><td><strong>Windows 98</strong><span class="sub">First Edition (4.10.1998)</span></td><td class="mono">WLU2-Setup-win98.exe<br><span class="sub">89 KB</span></td><td class="mono hash">477aff3dce8defba844b02d25ef8705589594316b4552c0253e2e29c8215a235</td><td><a class="btn" href="WLU2-Setup-win98.exe" download>Download</a></td></tr>
+<tr id="row-wlu2-win98se"><td><strong>Windows 98 Second Edition</strong><span class="sub">Build 4.10.2222</span></td><td class="mono">WLU2-Setup-win98se.exe<br><span class="sub">89 KB</span></td><td class="mono hash">2d6158470161e0abe56a24c28c41ecb9c783a25733d4eaf3247738c355d76187</td><td><a class="btn" href="WLU2-Setup-win98se.exe" download>Download</a></td></tr>
+<tr id="row-wlu2-winme"><td><strong>Windows Me</strong><span class="sub">Millennium Edition (4.90.3000)</span></td><td class="mono">WLU2-Setup-winme.exe<br><span class="sub">89 KB</span></td><td class="mono hash">10cc8234a8be4ee041a5f4d47c56db15a63e0947325b8859bb841eecf42cc03d</td><td><a class="btn" href="WLU2-Setup-winme.exe" download>Download</a></td></tr>
+<tr id="row-wlu2-winnt4"><td><strong>Windows NT 4.0</strong><span class="sub">Workstation and Server, 32-bit x86</span></td><td class="mono">WLU2-Setup-winnt4.exe<br><span class="sub">89 KB</span></td><td class="mono hash">4ade6f2e977dcaec815754794ce0c7d3433c943b98c41469026a6b43472d31d5</td><td><a class="btn" href="WLU2-Setup-winnt4.exe" download>Download</a></td></tr>
+<tr id="row-wlu2-win2000"><td><strong>Windows 2000</strong><span class="sub">Professional and Server, 32-bit x86</span></td><td class="mono">WLU2-Setup-win2000.exe<br><span class="sub">89 KB</span></td><td class="mono hash">37b53d1962cfe6b6b3e9ea7ec4229faa0fa6367b347b871098764b8ca46754f1</td><td><a class="btn" href="WLU2-Setup-win2000.exe" download>Download</a></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Install by running the file. On NT 4.0 and 2000, log on as an administrator first. On these versions you can check a download's SHA-256 with <span class="mono">WLU2-Setup-win2000.exe hash WLU2-Setup-win2000.exe</span>, which prints the hash without changing anything. Auto-updates check the signed feed at every logon. Commands are the same as WLU's, with <span class="mono">wlu2</span> in place of <span class="mono">wlu</span>. To remove it, run <span class="mono">wlu2.exe uninstall</span> from the WLU2 folder in Program Files.</p>
+
+<h2 id="control-center">WLU Control Center (update center)</h2>
+<p>One small program that finds WLU and WLU2 on this PC and runs their status, update, re-apply, feature-update, feed and uninstall commands, asking before anything changes. Windows XP and newer, run as administrator. Untested on real Windows.</p>
+<table><tr><td><strong>WLU Control Center</strong><span class="sub">XP and newer</span></td><td class="mono">WLU-Control-Center.exe<br><span class="sub">55 KB</span></td><td class="mono hash">5f34e55becdb017fe7f3d17ec7fb68f80a379f7fbb14b74f76b318af74b8d75c</td><td><a class="btn" href="WLU-Control-Center.exe" download>Download</a></td></tr></table>
+<h2>Install</h2>
+<ol>
+<li>Download the installer for your Windows version (for Windows 10 and 11, the one for your exact version) and check its SHA-256 (below).</li>
+<li>Right-click the file and choose <strong>Run as administrator</strong>, then confirm. Everything it changes is recorded.</li>
+<li>Reboot if it says a patched file needs one.</li>
+<li>To remove it and restore your old settings, open a command prompt as administrator and run <span class="mono">"%ProgramFiles%\WLU\wlu.exe" uninstall</span>.</li>
+</ol>
+
+<h2>Verify the download</h2>
+<p>On Vista and later, in a command prompt, compare the output with the table:</p>
+<pre>certutil -hashfile WLU-Setup-win7.exe SHA256</pre>
+<p>Windows XP has no built-in hash tool. Check the file on a newer PC before copying it over, or run <span class="mono">WLU-Setup-xp.exe hash WLU-Setup-xp.exe</span>, which prints its SHA-256 without changing anything.</p>
+
+<h2>Commands</h2>
+<pre>wlu status                   show what is applied
+wlu updates [folder]         install Microsoft hotfixes listed in updates\manifest.txt
+wlu feed-set http://host/feed   follow a signed patch feed (daily 03:00 task)
+wlu autoupdate               fetch signed patches now and apply them
+wlu uninstall                revert all changes
+options: --yes  --strict  --without &lt;id&gt;</pre>
+
+<h2>Known limits</h2>
+<ul>
+<li>Patches are byte-level file changes and need a reboot to load. <span class="mono">sfc /scannow</span> undoes them.</li>
+<li>Only patches signed with the publisher's key are applied. The key in these builds is a development key; if you publish your own feed, generate your own key and rebuild.</li>
+<li>Windows 10 22H2 and Windows 11 25H2 or newer are not supported by WLU. Feature updates can move a PC onto them; that is intended.</li>
+<li>Windows 8 RTM is out of support. Upgrading to 8.1 is the better long-term path.</li>
+<li>Hardening does not replace Microsoft updates. XP and Vista cannot use TLS 1.2 from the operating system at all.</li>
+</ul>
+<footer>WLU 1.0.0. Build and source instructions are in the project README.</footer>
+</main>
+<script>
+(function () {
+  var map = {"5.1":["xp","Windows XP","WLU-Setup-xp.exe"],"6.0":["vista","Windows Vista","WLU-Setup-vista.exe"],"6.1":["win7","Windows 7","WLU-Setup-win7.exe"],"6.2":["win8","Windows 8","WLU-Setup-win8.exe"],"6.3":["win81","Windows 8.1","WLU-Setup-win81.exe"]};
+  var ua = navigator.userAgent || "";
+  var old = null;
+  if (/Win 9x 4\.90|Windows ME/.test(ua)) old = ["wlu2-winme", "Windows Me", "WLU2-Setup-winme.exe"];
+  else if (/Windows 98|Win98/.test(ua)) old = ["wlu2-win98", "Windows 98 (if yours is Second Edition, use the 98 SE installer)", "WLU2-Setup-win98.exe"];
+  else if (/Windows 95|Win95/.test(ua)) old = ["wlu2-win95", "Windows 95", "WLU2-Setup-win95.exe"];
+  else if (/Windows NT 5\.0/.test(ua)) old = ["wlu2-win2000", "Windows 2000", "WLU2-Setup-win2000.exe"];
+  else if (/Windows NT 4\.0/.test(ua)) old = ["wlu2-winnt4", "Windows NT 4.0", "WLU2-Setup-winnt4.exe"];
+  var m = /Windows NT (\d+\.\d+)/.exec(ua);
+  var title = document.getElementById("det-title"), text = document.getElementById("det-text"), btn = document.getElementById("det-btn");
+  var hit = old || (m ? map[m[1]] : null);
+  if (!m && !old) return;
+  if (hit) {
+    title.firstChild.nodeValue = "Your PC looks like " + hit[1];
+    text.firstChild.nodeValue = "Download the installer built for " + hit[1] + ". Your browser may report the wrong version, so confirm it matches your PC.";
+    var a = document.createElement("a"); a.className = "btn"; a.href = hit[2]; a.setAttribute("download", "");
+    a.appendChild(document.createTextNode("Download " + hit[2])); btn.appendChild(a);
+    var row = document.getElementById("row-" + hit[0]); if (row) row.className = "match";
+  } else if (m[1] === "10.0") {
+    title.firstChild.nodeValue = "This looks like Windows 10 or 11";
+    text.firstChild.nodeValue = "WLU supports Windows XP to 8.1, Windows 10 versions 1507 to 21H2, and Windows 11 versions 21H2 to 24H2 only. Find your version with winver, then use the Windows 10 section (versions 1507 to 21H2) or the Windows 11 section (21H2 to 24H2) below. Windows 10 22H2 and Windows 11 25H2 or newer are not supported by WLU.";
+  }
+})();
+</script>
+</body>
+</html>

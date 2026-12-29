@@ -71,3 +71,7 @@ Unverified: `/noreboot` is not used; the compatibility-scan exit code is printed
 
 ## WLU Control Center
 `controlcenter/` builds `dist/WLU-Control-Center.exe`, a small Win32 program (XP and newer, runs as administrator) that scans the PC for WLU/WLU2 installs (uninstall registry entries, `Program Files` folders on every fixed drive, and `WLU-Setup-*.exe` files next to it, in Downloads and on the Desktop) and acts as the update center: Status, Update now (`autoupdate`), Re-apply, Feature updates, Auto-update task info, Set feed, Install, Uninstall, Open folder. It never patches anything itself; it runs the wlu.exe/wlu2.exe it found, shows the output, and asks before every change. Feed URLs are restricted to plain http(s) characters before they reach a command line. Host-tested helpers only; the GUI has not been run on real Windows.
+
+
+## Downloads
+The download page is the `docs/` folder (enable it under Settings, Pages, branch `main`, folder `/docs`). It holds all signed installers, `wlu-codesign.crt` and SHA-256 hashes. The signature is from a self-signed certificate, so Windows still shows "unknown publisher". Everything is experimental and untested on real Windows.

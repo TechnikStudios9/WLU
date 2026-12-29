@@ -46,6 +46,8 @@ for key, name, build, arch in W11:
     fn, kb, sha = info(key); rows11.append(row(key, name, build + ", " + arch, fn, kb, sha))
 js_map = ",".join('"%s":["%s","%s","%s"]' % (nt, key, name, fn) for key, name, fn, nt in meta)
 page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_template.html")).read()
+cc = open(os.path.join(dist, "WLU-Control-Center.exe"), "rb").read(); shutil.copyfile(os.path.join(dist, "WLU-Control-Center.exe"), os.path.join(site, "WLU-Control-Center.exe"))
+page = page.replace("@@CCKB@@", "%.0f KB" % (len(cc) / 1024.0)).replace("@@CCSHA@@", hashlib.sha256(cc).hexdigest())
 page = page.replace("@@ROWS@@", "\n".join(rows)).replace("@@ROWS2@@", "\n".join(rows2)).replace("@@ROWS10@@", "\n".join(rows10)).replace("@@ROWS11@@", "\n".join(rows11)).replace("@@MAP@@", js_map)
 open(os.path.join(site, "index.html"), "w").write(page)
 print("site/ built with", len(rows) + len(rows11) + len(rows10) + len(rows2), "installers")
