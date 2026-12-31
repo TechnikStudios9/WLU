@@ -54,5 +54,7 @@ int main(void){
     CHECK((OSM_CLIENT_ALL|OSM_SERVER_ALL)==OSM_ALL && (OSM_CLIENT_ALL&OSM_SERVER_ALL)==0);
     { wlu_patch ps[2]; char er[100]; int n=wlu_parse("patch S-1\ntitle t\nos 2008r2 2012\narch x64\nfile x\nsha256-before 0000000000000000000000000000000000000000000000000000000000000000\nedit 0 00 -> 01\nend\n",ps,2,er,sizeof er);
       CHECK(n==1); CHECK(ps[0].osmask==(OSM_S2008R2|OSM_S2012)); }
+    CHECK(!wlu_server_arch_ok(OSM_S2003,0) && !wlu_server_arch_ok(OSM_S2008,0) && !wlu_server_arch_ok(OSM_S2019,0));
+    CHECK(wlu_server_arch_ok(OSM_S2008R2,1) && wlu_server_arch_ok(OSM_S2003,1) && wlu_server_arch_ok(OSM_XP,0) && wlu_server_arch_ok(OSM_W7,0));
     printf(fails?"%d FAILED\n":"all tests passed\n",fails); return fails!=0;
 }

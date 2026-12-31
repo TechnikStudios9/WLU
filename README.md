@@ -75,6 +75,8 @@ Unverified: `/noreboot` is not used; the compatibility-scan exit code is printed
 ## Windows Server installers
 `WLU-Setup-server2003/2003r2/2008/2008r2/2012/2012r2/2016/2019.exe` each run only on that server version (the OS is picked from the version number and the product type; the client installers refuse servers and the server installers refuse clients). Server 2008/2008 R2/2012/2012 R2 and 2016/2019 share hardening settings with Vista/7/8/8.1 and Windows 10 1607/1809 respectively. Server 2016 (to Jan 2027) and 2019 (to Jan 2029) are still supported by Microsoft. Not yet run on any real server.
 
+WLU refuses 32-bit Windows Server editions (checked at run time; `uninstall` and `hash` still work), because only x64 servers are supported.
+
 ## Update & Security (patch server, system updates, revocation)
 - `server/` is a Linux patch server: patches pass a test gate built on the installers' own engine before they can be published, are signed, and are served read-only. `revoke` and `rebuild` pull and replace a bad patch. See `server/README.md`; `make -C server test` runs an end-to-end test.
 - Clients verify `revoked.txt` (signed, increasing serial), revert the listed patches and block them from coming back.

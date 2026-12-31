@@ -620,6 +620,10 @@ int main(int argc,char **argv){
     if(!(g_osmask&WLU_TARGET_MASK)){
         printf("This installer is for %s only. Use the WLU installer that matches your Windows version (Windows Server has its own installers, named WLU-Setup-server*.exe).\n",WLU_TARGET_NAME);
         if(!cmd) { printf("Press Enter..."); getchar(); } return 2; }
+    if(!wlu_server_arch_ok(g_osmask,g_is64) && !(cmd&&!strcmp(cmd,"uninstall"))){
+        printf("This is a 32-bit edition of %s. WLU does not support 32-bit Windows Server releases, so it will not change this system.\n"
+               "Use Microsoft's own updates, or move to a 64-bit Windows Server.\n",WLU_TARGET_NAME);
+        if(!cmd){ printf("Press Enter..."); getchar(); } return 5; }
     if((WLU_TARGET_MASK & OSM_MODERN) && !(cmd&&!strcmp(cmd,"uninstall"))){
         char desc[256]; const char *why=edition_block_reason(desc,sizeof desc);
         if(why){

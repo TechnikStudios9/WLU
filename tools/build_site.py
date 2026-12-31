@@ -26,8 +26,8 @@ W10 = [
 W2 = [("win95", "Windows 95", "All releases including OSR2, 32-bit"), ("win98", "Windows 98", "First Edition (4.10.1998)"),
       ("win98se", "Windows 98 Second Edition", "Build 4.10.2222"), ("winme", "Windows Me", "Millennium Edition (4.90.3000)"),
       ("winnt4", "Windows NT 4.0", "Workstation and Server, 32-bit x86"), ("win2000", "Windows 2000", "Professional and Server, 32-bit x86")]
-SRV = [("server2003", "Windows Server 2003", "Standard, Enterprise, Datacenter (32/64-bit)"), ("server2003r2", "Windows Server 2003 R2", "32/64-bit"),
-       ("server2008", "Windows Server 2008", "Service Pack 1 or 2"), ("server2008r2", "Windows Server 2008 R2", "64-bit"),
+SRV = [("server2003", "Windows Server 2003", "64-bit editions only (x64)"), ("server2003r2", "Windows Server 2003 R2", "64-bit editions only (x64)"),
+       ("server2008", "Windows Server 2008", "64-bit editions only, Service Pack 1 or 2"), ("server2008r2", "Windows Server 2008 R2", "64-bit"),
        ("server2012", "Windows Server 2012", "64-bit"), ("server2012r2", "Windows Server 2012 R2", "64-bit"),
        ("server2016", "Windows Server 2016", "Build 14393, 64-bit. Microsoft support runs to January 2027"),
        ("server2019", "Windows Server 2019", "Build 17763, 64-bit. Microsoft support runs to January 2029")]

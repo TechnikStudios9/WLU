@@ -68,6 +68,8 @@ unsigned wlu_os_from_version(unsigned major, unsigned minor, unsigned build);
 unsigned wlu_server_from_version(unsigned major, unsigned minor, unsigned build, int r2);
 /* The client OSM_* bit a server shares its hardening settings with (XP for 2003, Vista for 2008, ...); returns 0 for client bits. */
 unsigned wlu_family(unsigned os);
+/* WLU supports Windows Server on 64-bit only: returns 0 for a Server OS bit on a 32-bit system, 1 otherwise. */
+int wlu_server_arch_ok(unsigned os, int is64);
 void wlu_sha256(const unsigned char *data, size_t n, unsigned char out[32]);
 void wlu_hex(const unsigned char *d, size_t n, char *out);          /* out needs 2n+1 */
 int  wlu_parse(const char *text, wlu_patch *out, int max, char *err, size_t errlen);

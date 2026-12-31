@@ -84,6 +84,7 @@ unsigned wlu_family(unsigned os){
         case OSM_S2012: return OSM_W8; case OSM_S2012R2: return OSM_W81; case OSM_S2016: return OSM_W10_1607; case OSM_S2019: return OSM_W10_1809; }
     return 0;
 }
+int wlu_server_arch_ok(unsigned os, int is64){ return (os & OSM_SERVER_ALL) ? (is64 ? 1 : 0) : 1; }
 /* ---------- parser ---------- */
 static int hexval(int c){ if(c>='0'&&c<='9')return c-'0'; c=tolower(c); if(c>='a'&&c<='f')return c-'a'+10; return -1; }
 static int parse_hexbytes(const char *s, unsigned char *out, int max){
