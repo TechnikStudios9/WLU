@@ -23,5 +23,10 @@ int main(void){
     n=wlu_feature_plan(OSM_W11_23H2,0,0,s,4); CHECK(n==1 && s[0]->kind==FK_MEDIA);
     n=wlu_feature_plan(OSM_W11_24H2,0,0,s,4); CHECK(n==2 && !strcmp(s[0]->kb,"5054156") && s[0]->recommended);
     CHECK(wlu_feature_plan(0,0,0,s,4)==0);
+    n=wlu_feature_plan(OSM_S2003,2,1,s,4); CHECK(n==1 && !strcmp(s[0]->kb,"914961") && !s[0]->args[0]);
+    CHECK(wlu_feature_plan(OSM_S2003R2,2,2,s,4)==0);
+    n=wlu_feature_plan(OSM_S2008,0,1,s,4); CHECK(n==1 && !strcmp(s[0]->kb,"948465"));
+    n=wlu_feature_plan(OSM_S2008R2,1,0,s,4); CHECK(n==1 && !strcmp(s[0]->kb,"976932"));
+    CHECK(wlu_feature_plan(OSM_S2012,2,0,s,4)==0 && wlu_feature_plan(OSM_S2016,0,0,s,4)==0);
     printf(fails?"%d FAILED\n":"feature plan tests passed\n",fails); return fails!=0;
 }

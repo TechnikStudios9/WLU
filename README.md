@@ -72,6 +72,10 @@ Unverified: `/noreboot` is not used; the compatibility-scan exit code is printed
 ## WLU Control Center
 `controlcenter/` builds `dist/WLU-Control-Center.exe`, a small Win32 program (XP and newer, runs as administrator) that scans the PC for WLU/WLU2 installs (uninstall registry entries, `Program Files` folders on every fixed drive, and `WLU-Setup-*.exe` files next to it, in Downloads and on the Desktop) and acts as the update center: Status, Update now (`autoupdate`), Re-apply, Feature updates, Auto-update task info, Set feed, Install, Uninstall, Open folder. It never patches anything itself; it runs the wlu.exe/wlu2.exe it found, shows the output, and asks before every change. Feed URLs are restricted to plain http(s) characters before they reach a command line. Host-tested helpers only; the GUI has not been run on real Windows.
 
+## Windows Server installers
+`WLU-Setup-server2003/2003r2/2008/2008r2/2012/2012r2/2016/2019.exe` each run only on that server version (the OS is picked from the version number and the product type; the client installers refuse servers and the server installers refuse clients). Server 2008/2008 R2/2012/2012 R2 and 2016/2019 share hardening settings with Vista/7/8/8.1 and Windows 10 1607/1809 respectively. Server 2016 (to Jan 2027) and 2019 (to Jan 2029) are still supported by Microsoft. Not yet run on any real server.
 
-## Downloads
-The download page is the `docs/` folder (enable it under Settings, Pages, branch `main`, folder `/docs`). It holds all signed installers, `wlu-codesign.crt` and SHA-256 hashes. The signature is from a self-signed certificate, so Windows still shows "unknown publisher". Everything is experimental and untested on real Windows.
+## Update & Security (patch server, system updates, revocation)
+- `server/` is a Linux patch server: patches pass a test gate built on the installers' own engine before they can be published, are signed, and are served read-only. `revoke` and `rebuild` pull and replace a bad patch. See `server/README.md`; `make -C server test` runs an end-to-end test.
+- Clients verify `revoked.txt` (signed, increasing serial), revert the listed patches and block them from coming back.
+- `wlu system-update` (and `autoupdate --system`, `feed-set <url> --system`) asks Windows Update to scan/download/install (`usoclient` on Windows 10+, `wuauclt` before) and runs `winget upgrade --all` if winget exists. It does not inject WLU patches into Windows Update.

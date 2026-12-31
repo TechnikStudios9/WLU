@@ -1,0 +1,17 @@
+# /etc/systemd/system/wlu-server.service  -  runs the read-only feed server as an unprivileged user.
+# Signing happens only when you run publish/revoke/rebuild by hand; the serving process never needs the key,
+# so run it as a different user that cannot read signing-key.hex (chmod 600, owned by the admin account).
+[Unit]
+Description=WLU patch feed (read-only)
+After=network.target
+[Service]
+User=wlu-feed
+ExecStart=/usr/bin/python3 /opt/wlu/server/wlu-server.py --data /var/lib/wlu serve --bind 0.0.0.0 --port 8080
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadOnlyPaths=/var/lib/wlu
+[Install]
+WantedBy=multi-user.target

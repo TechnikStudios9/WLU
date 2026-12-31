@@ -32,10 +32,11 @@
 #define WLU_VERSION "1.0.0"
 
 /* ---------- state ---------- */
-static int g_is64, g_yes, g_strict, g_allow_unsigned, g_force, g_ignore_warn;
+static int is_revoked(const char *id);
+static int g_system, g_is64, g_yes, g_strict, g_allow_unsigned, g_force, g_ignore_warn;
 static unsigned g_minor, g_build, g_spmajor; static int g_prodtype;
 static char g_media[MAX_PATH], g_stepid[48];
-static unsigned g_osmask;
+static unsigned g_osmask, g_effmask;
 static char g_without[32][32]; static int g_nwithout;
 static FILE *g_log;
 static char g_instdir[MAX_PATH];
@@ -54,6 +55,9 @@ static unsigned detect_os(char *name, size_t n){
     if(f) f((OSVERSIONINFOW *)&v); else GetVersionExW((OSVERSIONINFOW *)&v);
     snprintf(name,n,"%lu.%lu build %lu",v.dwMajorVersion,v.dwMinorVersion,v.dwBuildNumber);
     g_minor=v.dwMinorVersion; g_build=v.dwBuildNumber; g_spmajor=v.wServicePackMajor; g_prodtype=v.wProductType;
+    if(v.wProductType!=1){ /* not a workstation: Windows Server, which has its own installers */
+        unsigned sv=wlu_server_from_version(v.dwMajorVersion,v.dwMinorVersion,v.dwBuildNumber,GetSystemMetrics(89)!=0);
+        return sv; }
     return wlu_os_from_version(v.dwMajorVersion,v.dwMinorVersion,v.dwBuildNumber);
 }
 static int detect_wow64(void){
@@ -69,7 +73,7 @@ static void fsredir_on(void){ Wow64Revert_t f=(Wow64Revert_t)GetProcAddress(GetM
 
 static REGSAM view_flag(int view){ if(!g_is64) return 0; return view? KEY_WOW64_32KEY : KEY_WOW64_64KEY; }
 /* ---------- edition gate: Windows 10/11 installers only touch client editions Microsoft has stopped servicing ---------- */
-#define OSM_MODERN (OSM_ALL & ~(OSM_XP|OSM_VISTA|OSM_W7|OSM_W8|OSM_W81))
+#define OSM_MODERN (OSM_CLIENT_ALL & ~(OSM_XP|OSM_VISTA|OSM_W7|OSM_W8|OSM_W81))
 static int read_cv_string(const char *name, char *out, DWORD n){
     HKEY k; DWORD t=0; int ok=0; out[0]=0;
     if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",0,KEY_READ|view_flag(0),&k)==ERROR_SUCCESS){
@@ -124,7 +128,7 @@ static const tweak TW[] = {
 
 static int excluded(const char *id){ int i; for(i=0;i<g_nwithout;i++) if(!strcmp(g_without[i],id)) return 1; return 0; }
 static int tweak_active(const tweak *t){
-    if(!(t->os & g_osmask)) return 0; if((t->flags&TW_STRICT)&&!g_strict) return 0; return !excluded(t->id);
+    if(!(t->os & g_effmask)) return 0; if((t->flags&TW_STRICT)&&!g_strict) return 0; return !excluded(t->id);
 }
 static int open_backup(HKEY *k){
     return RegCreateKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU\\Backup",0,NULL,0,KEY_READ|KEY_WRITE|view_flag(0),NULL,k,NULL)==ERROR_SUCCESS;
@@ -263,10 +267,10 @@ static int cmd_patches(void){
     load_patches(ps,&n); say("Micropatches: %d definition(s) loaded.",n);
     fsredir_off();
     for(i=0;i<n;i++){ wlu_patch *p=&ps[i];
-        if(!(p->osmask&g_osmask)||(p->arch==1&&g_is64)||(p->arch==2&&!g_is64)||excluded(p->id)) continue;
+        if(!(p->osmask&g_osmask)||(p->arch==1&&g_is64)||(p->arch==2&&!g_is64)||excluded(p->id)||is_revoked(p->id)) continue;
         char path[MAX_PATH]; ExpandEnvironmentStringsA(p->file,path,MAX_PATH);
         say("%s - %s",p->id,p->title);
-        if(g_osmask==OSM_XP){            /* Windows File Protection would restore the file from dllcache */
+        if(g_effmask&OSM_XP){            /* Windows File Protection would restore the file from dllcache */
             char cache[MAX_PATH]; ExpandEnvironmentStringsA("%SystemRoot%\\System32\\dllcache\\",cache,MAX_PATH);
             strncat(cache,base_name(path),MAX_PATH-strlen(cache)-1);
             if(GetFileAttributesA(cache)!=INVALID_FILE_ATTRIBUTES) applied+=patch_one_file(p,cache,"cache-");
@@ -371,17 +375,64 @@ static int safe_name(const char *n){
 static int get_feed_url(char *out,DWORD n){
     HKEY k; DWORD t; int ok=0; if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU",0,KEY_READ|view_flag(0),&k)==ERROR_SUCCESS){
         ok=RegQueryValueExA(k,"FeedUrl",NULL,&t,(LPBYTE)out,&n)==ERROR_SUCCESS&&t==REG_SZ; RegCloseKey(k);} return ok; }
+/* ---------- revocation: the server can pull a bad patch; clients verify the signed list, revert and block it ---------- */
+static int id_ok(const char *id){ size_t n=strlen(id),i; if(!n||n>63) return 0; for(i=0;i<n;i++){ char c=id[i]; if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'||c=='_')) return 0; } return 1; }
+static int is_revoked(const char *id){
+    HKEY k; DWORD t,n=8; char v[8]; int r=0;
+    if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU\\Revoked",0,KEY_READ|view_flag(0),&k)==ERROR_SUCCESS){ r=RegQueryValueExA(k,id,NULL,&t,(LPBYTE)v,&n)==ERROR_SUCCESS; RegCloseKey(k); }
+    return r;
+}
+static void revoke_patch(const char *id, const char *why){
+    HKEY k; DWORD i; char names[32][96]; int cnt=0,j,reverted=0,failed=0; size_t il=strlen(id);
+    if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU\\Patches",0,KEY_READ|KEY_WRITE|view_flag(0),&k)==ERROR_SUCCESS){
+        fsredir_off();
+        for(i=0;cnt<32;i++){ char name[96],val[2*MAX_PATH+2]; DWORD nl=sizeof name,vl=sizeof val,t;
+            if(RegEnumValueA(k,i,name,&nl,NULL,&t,(LPBYTE)val,&vl)!=ERROR_SUCCESS) break;
+            if(strncmp(name,id,il)==0 && (name[il]==0||!strcmp(name+il,"cache-"))) strcpy(names[cnt++],name); }
+        for(j=0;j<cnt;j++){ char val[2*MAX_PATH+2]; DWORD vl=sizeof val,t; char *bar;
+            if(RegQueryValueExA(k,names[j],NULL,&t,(LPBYTE)val,&vl)!=ERROR_SUCCESS) continue;
+            bar=strchr(val,'|'); if(!bar) continue; *bar=0;
+            { size_t l; unsigned char *b=read_file(bar+1,&l);
+              if(b&&replace_file(val,b,l)){ RegDeleteValueA(k,names[j]); reverted++; } else failed++; free(b); } }
+        fsredir_on(); RegCloseKey(k); }
+    { char fp[MAX_PATH+16]; snprintf(fp,sizeof fp,"%s\\patches\\%s.wlp",g_instdir,id); DeleteFileA(fp); strcat(fp,".sig"); DeleteFileA(fp); }
+    if(RegCreateKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU\\Revoked",0,NULL,0,KEY_WRITE|view_flag(0),NULL,&k,NULL)==ERROR_SUCCESS){ RegSetValueExA(k,id,0,REG_SZ,(const BYTE*)"1",2); RegCloseKey(k); }
+    say("  [REVOKED] %s%s%s: %d file(s) reverted%s",id,why[0]?" - ":"",why,reverted,failed?" (some could not be reverted - reboot and run 'wlu apply' status check)":"");
+}
+static void process_revocations(const char *url){
+    char u2[620]; size_t pl=0,sl=0; unsigned char *pb,*sb; HKEY k; DWORD last=0,n=4,t,serial=0; int have=0;
+    snprintf(u2,sizeof u2,"%s/revoked.txt",url); pb=http_get(u2,&pl); if(!pb) return;       /* no list published: nothing to do */
+    snprintf(u2,sizeof u2,"%s/revoked.txt.sig",url); sb=http_get(u2,&sl);
+    if(!sb||!wlu_verify_signature(pb,pl,(char*)sb,sl)){ say("  [REJECT] revoked.txt: missing or BAD SIGNATURE - ignored"); free(pb); free(sb); return; }
+    free(sb); { char *z=(char*)realloc(pb,pl+1); z[pl]=0; pb=(unsigned char*)z; }
+    if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU",0,KEY_READ|view_flag(0),&k)==ERROR_SUCCESS){ RegQueryValueExA(k,"RevokedSerial",NULL,&t,(LPBYTE)&last,&n); RegCloseKey(k); }
+    { char *line; char *z=(char*)pb;
+      for(line=strtok(z,"\r\n");line;line=strtok(NULL,"\r\n")){ if(!strncmp(line,"serial ",7)){ serial=(DWORD)strtoul(line+7,NULL,10); have=1; break; } } }
+    if(!have){ say("  [REJECT] revoked.txt has no serial - ignored"); free(pb); return; }
+    if(serial<last){ say("  [REJECT] revoked.txt serial %lu is older than the last one seen (%lu) - ignored (replay protection)",(unsigned long)serial,(unsigned long)last); free(pb); return; }
+    if(serial==last){ free(pb); return; }
+    /* strtok consumed the buffer: re-download for the full pass (simple and keeps the signed bytes authoritative) */
+    free(pb); snprintf(u2,sizeof u2,"%s/revoked.txt",url); pb=http_get(u2,&pl); if(!pb) return;
+    { char *z=(char*)realloc(pb,pl+1); z[pl]=0; pb=(unsigned char*)z; }
+    { char *line; for(line=strtok((char*)pb,"\r\n");line;line=strtok(NULL,"\r\n")){
+        if(!strncmp(line,"revoke ",7)){ char id[96]={0}; char *why; sscanf(line+7,"%95s",id); why=strchr(line+7,' '); why=why?why+1:(char*)""; while(*why==' ') why++;
+            if(!id_ok(id)){ say("  [REJECT] unsafe patch id in revoked.txt"); continue; } revoke_patch(id,why); } } }
+    if(RegCreateKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU",0,NULL,0,KEY_WRITE|view_flag(0),NULL,&k,NULL)==ERROR_SUCCESS){ RegSetValueExA(k,"RevokedSerial",0,REG_DWORD,(const BYTE*)&serial,4); RegCloseKey(k); }
+    say("Revocation list serial %lu processed.",(unsigned long)serial); free(pb);
+}
 static int cmd_feed(const char *urlarg){
     char url[512], u2[600]; size_t il,got=0; int added=0,bad=0;
     if(urlarg) strncpy(url,urlarg,sizeof url-1), url[sizeof url-1]=0; else if(!get_feed_url(url,sizeof url)){ say("No feed URL. Use: wlu feed <url>   or   wlu feed-set <url>"); return 0; }
     size_t ul=strlen(url); while(ul&&url[ul-1]=='/') url[--ul]=0;
     say("Checking patch feed %s",url);
+    process_revocations(url);
     snprintf(u2,sizeof u2,"%s/index.txt",url); unsigned char *idx=http_get(u2,&il);
     if(!idx){ say("  [FAIL] cannot download index.txt (no network, or this OS's TLS is too old for an https feed - use an http:// URL; patches are signed anyway)"); return 0; }
     char *z=(char*)realloc(idx,il+1); z[il]=0; char *line; char dir[MAX_PATH]; snprintf(dir,sizeof dir,"%s\\patches",g_instdir); mkdirs(dir);
     for(line=strtok(z,"\n");line;line=strtok(NULL,"\n")){
         char name[128],sha[80]; if(line[0]=='#'||sscanf(line,"%127s %79s",name,sha)!=2) continue;
         if(!safe_name(name)){ say("  [REJECT] unsafe file name in index"); bad++; continue; }
+        { char idb[96]; strncpy(idb,name,sizeof idb-1); idb[sizeof idb-1]=0; idb[strlen(idb)-4]=0; if(is_revoked(idb)){ say("  [skip] %s was revoked by the server",name); continue; } }
         size_t pl,sl; unsigned char *pb,*sb; snprintf(u2,sizeof u2,"%s/%s",url,name); pb=http_get(u2,&pl);
         snprintf(u2,sizeof u2,"%s/%s.sig",url,name); sb=pb?http_get(u2,&sl):NULL;
         unsigned char h[32]; char hx[65]; if(pb){ wlu_sha256(pb,pl,h); wlu_hex(h,32,hx); }
@@ -402,11 +453,27 @@ static int cmd_feed_set(const char *url){
     RegSetValueExA(k,"FeedUrl",0,REG_SZ,(const BYTE*)url,(DWORD)strlen(url)+1); RegCloseKey(k);
     char self[MAX_PATH],a[1024]; snprintf(self,sizeof self,"%s\\wlu.exe",g_instdir);
     schtask("/Delete /TN WLU-Feed /F");
-    snprintf(a,sizeof a,"/Create /TN WLU-Feed /TR \"\\\"%s\\\" autoupdate --yes\" /SC DAILY /ST 03:00 /RU SYSTEM",self);
+    snprintf(a,sizeof a,"/Create /TN WLU-Feed /TR \"\\\"%s\\\" autoupdate --yes%s\" /SC DAILY /ST 03:00 /RU SYSTEM",self,g_system?" --system":"");
     say("Feed set to %s",url); say(schtask(a)?"Daily 03:00 auto-update task created (WLU-Feed).":"Could not create the scheduled task; run 'wlu autoupdate' manually or schedule it yourself.");
     return 1;
 }
-static int cmd_autoupdate(void){ int a=cmd_feed(NULL); int b=cmd_patches(); return a&&b; }
+static int tool_exists(const char *n){ char b[MAX_PATH]; return SearchPathA(NULL,n,NULL,MAX_PATH,b,NULL)!=0; }
+static int run_tool(const char *cmd){ char c[400]; DWORD code=0; snprintf(c,sizeof c,"%s",cmd); say("  > %s",cmd); if(!run_wait(c,&code)){ say("    could not start"); return 0; } say("    exit code %lu",(unsigned long)code); return 1; }
+/* Asks Windows itself to update, then updates apps. WLU does not inject anything into Windows Update: Microsoft's updates still come from Microsoft. */
+static int cmd_system_update(void){
+    say("System update: asking Windows Update to check for, download and install updates.");
+    if(g_effmask & OSM_MODERN){
+        if(tool_exists("usoclient.exe")){ run_tool("usoclient.exe StartScan"); run_tool("usoclient.exe StartDownload"); run_tool("usoclient.exe StartInstall"); }
+        else say("  [skip] usoclient.exe not found");
+    } else if(tool_exists("wuauclt.exe")){
+        run_tool("wuauclt.exe /detectnow"); if(!(g_effmask&OSM_XP)) run_tool("wuauclt.exe /updatenow");
+    } else say("  [skip] wuauclt.exe not found");
+    say("  Progress and any restart request appear in Windows Update.");
+    if(tool_exists("winget.exe")) { say("Apps: updating installed apps with winget."); run_tool("winget.exe upgrade --all --silent --accept-package-agreements --accept-source-agreements"); }
+    else say("Apps: [skip] winget is not installed (it comes with App Installer on Windows 10 1809+ and Windows 11).");
+    return 1;
+}
+static int cmd_autoupdate(void){ int a=cmd_feed(NULL); int b=cmd_patches(); if(g_system) cmd_system_update(); return a&&b; }
 
 
 static int confirm(const char *q);
@@ -519,7 +586,7 @@ static int cmd_uninstall(void){
 static int cmd_status(void){
     int i,v;
     say("WLU %s for %s",WLU_VERSION,WLU_TARGET_NAME);
-    for(i=0;i<NTW;i++){ if(!(TW[i].os&g_osmask)) continue; HKEY k; DWORD d=0,sz=4,t; int has=0;
+    for(i=0;i<NTW;i++){ if(!(TW[i].os&g_effmask)) continue; HKEY k; DWORD d=0,sz=4,t; int has=0;
         if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,TW[i].key,0,KEY_READ|view_flag(0),&k)==ERROR_SUCCESS){
             has=RegQueryValueExA(k,TW[i].val,NULL,&t,(LPBYTE)&d,&sz)==ERROR_SUCCESS; RegCloseKey(k); }
         say("  %-12s %s%s",TW[i].id, has&&d==TW[i].data?"APPLIED":"not applied", (TW[i].flags&TW_STRICT)?"  (strict only)":""); }
@@ -535,11 +602,12 @@ static int cmd_hash(const char *f){
 
 int main(int argc,char **argv){
     char osn[64]; const char *cmd=NULL,*arg=NULL; int i,rc=1;
-    g_osmask=detect_os(osn,sizeof osn); g_is64=detect_wow64(); set_instdir();
+    g_osmask=detect_os(osn,sizeof osn); g_effmask=g_osmask|wlu_family(g_osmask); g_is64=detect_wow64(); set_instdir();
     for(i=1;i<argc;i++){
         if(!strcmp(argv[i],"--yes")||!strcmp(argv[i],"-y")) g_yes=1;
         else if(!strcmp(argv[i],"--strict")) g_strict=1;
         else if(!strcmp(argv[i],"--allow-unsigned")) g_allow_unsigned=1;
+        else if(!strcmp(argv[i],"--system")) g_system=1;
         else if(!strcmp(argv[i],"--force")) g_force=1;
         else if(!strcmp(argv[i],"--ignore-warnings")) g_ignore_warn=1;
         else if(!strcmp(argv[i],"--media")&&i+1<argc) strncpy(g_media,argv[++i],MAX_PATH-1);
@@ -550,7 +618,7 @@ int main(int argc,char **argv){
     printf("WLU %s - Windows Legacy Update micropatcher (%s installer)\nDetected: Windows %s, %s\n\n",WLU_VERSION,WLU_TARGET_NAME,osn,g_is64?"64-bit":"32-bit");
     if(cmd&&!strcmp(cmd,"hash")) return cmd_hash(arg)?0:1;
     if(!(g_osmask&WLU_TARGET_MASK)){
-        printf("This installer is for %s only. Use the WLU installer that matches your Windows version.\n",WLU_TARGET_NAME);
+        printf("This installer is for %s only. Use the WLU installer that matches your Windows version (Windows Server has its own installers, named WLU-Setup-server*.exe).\n",WLU_TARGET_NAME);
         if(!cmd) { printf("Press Enter..."); getchar(); } return 2; }
     if((WLU_TARGET_MASK & OSM_MODERN) && !(cmd&&!strcmp(cmd,"uninstall"))){
         char desc[256]; const char *why=edition_block_reason(desc,sizeof desc);
@@ -573,8 +641,9 @@ int main(int argc,char **argv){
     else if(!strcmp(cmd,"features")) rc=!cmd_features(arg);
     else if(!strcmp(cmd,"feed")) rc=!cmd_feed(arg);
     else if(!strcmp(cmd,"feed-set")) rc=!cmd_feed_set(arg);
+    else if(!strcmp(cmd,"system-update")){ if(!g_yes&&!confirm("Ask Windows Update to install updates and update apps now?")) return 1; rc=!cmd_system_update(); }
     else if(!strcmp(cmd,"autoupdate")) rc=!cmd_autoupdate();
     else if(!strcmp(cmd,"uninstall")){ if(!confirm("Revert all WLU changes?")) return 0; rc=!cmd_uninstall(); }
-    else { puts("Commands: install | apply | status | updates [dir] | features [install|check] | feed [url] | feed-set <url> | autoupdate | uninstall | hash <file>\nOptions:  --yes --strict --without <id> --media <dir> --step <id> --force --ignore-warnings --allow-unsigned (testing only)"); rc=1; }
+    else { puts("Commands: install | apply | status | updates [dir] | features [install|check] | feed [url] | feed-set <url> [--system] | autoupdate [--system] | system-update | uninstall | hash <file>\nOptions:  --yes --strict --without <id> --media <dir> --step <id> --force --ignore-warnings --allow-unsigned (testing only)"); rc=1; }
     if(g_log) fclose(g_log); return rc;
 }

@@ -43,7 +43,7 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 <body>
 <main>
 <h1>WLU, Windows Legacy Update</h1>
-<p class="nav mono"><a href="#classic">XP to 8.1</a> · <a href="#win10">Windows 10</a> · <a href="#win11">Windows 11</a> · <a href="#features">Feature updates</a> · <a href="#wlu2">WLU2: 95 to 2000</a></p>
+<p class="nav mono"><a href="#classic">XP to 8.1</a> · <a href="#win10">Windows 10</a> · <a href="#win11">Windows 11</a> · <a href="#servers">Servers</a> <a href="#features">Feature updates</a> · <a href="#wlu2">WLU2: 95 to 2000</a></p>
 <p class="lead">A free micropatcher for Windows XP, Vista, 7, 8 and 8.1, plus older Windows 10 versions (21H2 and earlier) and Windows 11 versions 21H2 to 24H2. Its sister project WLU2, in the last section below, covers Windows 95 through 2000. It applies reversible security hardening, installs official Microsoft hotfixes you supply, and applies signed micropatches as they are published. Each Windows version has its own installer.</p>
 
 <div class="card detected" id="detected">
@@ -88,6 +88,11 @@ footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 </tbody></table></div>
 <p style="margin-top:12px">Upgrading to a supported Windows 11 release is the better fix when you can. WLU applies the same reversible hardening (SMBv1 off, SSL 2.0/3.0 off, LLMNR off, RDP needs NLA, AutoRun off) and the same signed micropatch feed, and it is not a replacement for Microsoft updates. If <strong>Smart App Control</strong> is on, Windows blocks unsigned programs such as these installers (<a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">Microsoft's FAQ</a>); you would have to turn it off to run them.</p>
 
+<h2 id="servers">Windows Server 2003 to 2019</h2>
+<div class="warn"><strong>Servers: read this first.</strong> Each Server installer only runs on its own Windows Server version and refuses Windows 10 or 11. Server 2016 (support to January 2027) and Server 2019 (to January 2029) are <strong>still supported by Microsoft</strong>: WLU only adds reversible settings there and never replaces Microsoft's updates. Use a test machine or snapshot first; hardening such as SMBv1 off, SSL 3.0 off and Network Level Authentication for RDP can lock out old clients. Not yet run on any real server.</div>
+<table><thead><tr><th>Server</th><th>File</th><th>SHA-256</th><th></th></tr></thead><tbody>
+@@ROWSS@@
+</tbody></table>
 <h2 id="features">Feature updates</h2>
 <p>Besides security hardening, every WLU installer can move the PC to the next release Microsoft offers for it: service packs, small "enablement" packages, or a full in-place upgrade. Run <span class="mono">wlu features</span> to see what applies to your PC, whether the files are in place, and what each step needs. WLU never bundles or downloads Microsoft's packages: you download them from Microsoft (the Update Catalog, or Microsoft's installation media) and WLU runs them with the documented switches.</p>
 <div class="tablewrap"><table>
@@ -148,6 +153,8 @@ wlu autoupdate               fetch signed patches now and apply them
 wlu uninstall                revert all changes
 options: --yes  --strict  --without &lt;id&gt;</pre>
 
+<h2>Update &amp; Security: patch server and system updates</h2>
+<p><code>wlu feed-set http://your-server:8080 --system</code> points WLU at a patch server (see <code>server/</code> in the repository; it runs on Linux). Every night WLU downloads signed, server-tested patches, verifies each signature, applies them, and with <code>--system</code> also asks Windows Update to install Microsoft's updates and runs <code>winget upgrade --all</code> for apps (Windows 10 1809+ and 11 only). If the server revokes a bad patch, WLU verifies the signed revocation list, reverts that patch and blocks it; the server rebuilds it as a new revision. WLU does not push its patches into Windows Update itself: Microsoft's updates still come from Microsoft, WLU's come from your server.</p>
 <h2>Known limits</h2>
 <ul>
 <li>Patches are byte-level file changes and need a reboot to load. <span class="mono">sfc /scannow</span> undoes them.</li>

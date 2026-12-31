@@ -26,6 +26,11 @@ W10 = [
 W2 = [("win95", "Windows 95", "All releases including OSR2, 32-bit"), ("win98", "Windows 98", "First Edition (4.10.1998)"),
       ("win98se", "Windows 98 Second Edition", "Build 4.10.2222"), ("winme", "Windows Me", "Millennium Edition (4.90.3000)"),
       ("winnt4", "Windows NT 4.0", "Workstation and Server, 32-bit x86"), ("win2000", "Windows 2000", "Professional and Server, 32-bit x86")]
+SRV = [("server2003", "Windows Server 2003", "Standard, Enterprise, Datacenter (32/64-bit)"), ("server2003r2", "Windows Server 2003 R2", "32/64-bit"),
+       ("server2008", "Windows Server 2008", "Service Pack 1 or 2"), ("server2008r2", "Windows Server 2008 R2", "64-bit"),
+       ("server2012", "Windows Server 2012", "64-bit"), ("server2012r2", "Windows Server 2012 R2", "64-bit"),
+       ("server2016", "Windows Server 2016", "Build 14393, 64-bit. Microsoft support runs to January 2027"),
+       ("server2019", "Windows Server 2019", "Build 17763, 64-bit. Microsoft support runs to January 2029")]
 W2DIR = os.path.join(root, "..", "WLU2", "dist")
 shutil.rmtree(site, ignore_errors=True); os.makedirs(site)
 def row(key, name, sub, fn, kb, sha):
@@ -34,7 +39,7 @@ def row(key, name, sub, fn, kb, sha):
 def info(key):
     fn = "WLU-Setup-%s.exe" % key; src = os.path.join(dist, fn); data = open(src, "rb").read(); shutil.copyfile(src, os.path.join(site, fn))
     return fn, "%.0f KB" % (len(data) / 1024.0), hashlib.sha256(data).hexdigest()
-rows, rows11, rows10, rows2, meta = [], [], [], [], []
+rows, rows11, rows10, rows2, rowsS, meta = [], [], [], [], [], []
 for key, name, sub, nt in OS:
     fn, kb, sha = info(key); meta.append((key, name, fn, nt)); rows.append(row(key, name, sub, fn, kb, sha))
 for key, name, sub in W10:
@@ -42,12 +47,15 @@ for key, name, sub in W10:
 for key, name, sub in W2:
     fn = "WLU2-Setup-%s.exe" % key; src = os.path.join(W2DIR, fn); data = open(src, "rb").read(); shutil.copyfile(src, os.path.join(site, fn))
     rows2.append(row("wlu2-" + key, name, sub, fn, "%.0f KB" % (len(data) / 1024.0), hashlib.sha256(data).hexdigest()))
+for key, name, sub in SRV:
+    fn, kb, sha = info(key); rowsS.append(row(key, name, sub, fn, kb, sha))
 for key, name, build, arch in W11:
     fn, kb, sha = info(key); rows11.append(row(key, name, build + ", " + arch, fn, kb, sha))
 js_map = ",".join('"%s":["%s","%s","%s"]' % (nt, key, name, fn) for key, name, fn, nt in meta)
 page = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site_template.html")).read()
 cc = open(os.path.join(dist, "WLU-Control-Center.exe"), "rb").read(); shutil.copyfile(os.path.join(dist, "WLU-Control-Center.exe"), os.path.join(site, "WLU-Control-Center.exe"))
+page = page.replace("@@ROWSS@@", "\n".join(rowsS))
 page = page.replace("@@CCKB@@", "%.0f KB" % (len(cc) / 1024.0)).replace("@@CCSHA@@", hashlib.sha256(cc).hexdigest())
 page = page.replace("@@ROWS@@", "\n".join(rows)).replace("@@ROWS2@@", "\n".join(rows2)).replace("@@ROWS10@@", "\n".join(rows10)).replace("@@ROWS11@@", "\n".join(rows11)).replace("@@MAP@@", js_map)
 open(os.path.join(site, "index.html"), "w").write(page)
-print("site/ built with", len(rows) + len(rows11) + len(rows10) + len(rows2), "installers")
+print("site/ built with", len(rows) + len(rows11) + len(rows10) + len(rows2) + len(rowsS), "installers")

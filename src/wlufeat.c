@@ -4,6 +4,8 @@
 #define SETUP_NOTE "Needs Microsoft installation media (ISO or Media Creation Tool output) that you download yourself; WLU never bundles it."
 static const wlu_step XP_SP3  = {"xp-sp3","Windows XP Service Pack 3","936929",FK_SERVICEPACK,"/quiet /norestart",0,1,
     "Windows XP 32-bit with SP1 or later.","Download the SP3 package yourself; WLU runs it."};
+static const wlu_step S2003_SP2={"s2003-sp2","Windows Server 2003 Service Pack 2","914961",FK_SERVICEPACK,"",0,1,
+    "Server 2003 with SP1 or later (32-bit; x64 has its own package).","Microsoft's switches for this package are not confirmed here, so WLU runs it with none; its own windows will appear."};
 static const wlu_step VISTA_SP1={"vista-sp1","Windows Vista Service Pack 1","",FK_INFO,"",0,1,
     "Microsoft requires SP1 before SP2.","Install Vista SP1 first (package not listed here), then run this again."};
 static const wlu_step VISTA_SP2={"vista-sp2","Windows Vista Service Pack 2","948465",FK_SERVICEPACK,"",0,1,
@@ -38,6 +40,9 @@ int wlu_feature_plan(unsigned os, unsigned minor, unsigned sp, const wlu_step **
     else if(os==OSM_VISTA){ if(sp==0) ADD(VISTA_SP1); else if(sp==1) ADD(VISTA_SP2); }
     else if(os==OSM_W7){ if(sp<1) ADD(W7_SP1); }
     else if(os==OSM_W8){ ADD(W8_INFO); }
+    else if(os==OSM_S2003||os==OSM_S2003R2){ if(sp<2) ADD(S2003_SP2); }
+    else if(os==OSM_S2008){ if(sp==1) ADD(VISTA_SP2); }
+    else if(os==OSM_S2008R2){ if(sp<1) ADD(W7_SP1); }
     else if(os & W10_OLD){ ADD(W10_MEDIA); }
     else if(os & W10_EKB_OK){ ADD(W10_EKB); ADD(W10_MEDIA_FB); }
     else if(os==OSM_W11_21H2 || os==OSM_W11_23H2){ ADD(W11_MEDIA); }

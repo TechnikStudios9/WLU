@@ -73,6 +73,17 @@ unsigned wlu_os_from_version(unsigned major, unsigned minor, unsigned build){
     return 0;
 }
 
+unsigned wlu_server_from_version(unsigned major, unsigned minor, unsigned build, int r2){
+    if(major==5 && minor==2) return r2?OSM_S2003R2:OSM_S2003;
+    if(major==6){ switch(minor){ case 0:return OSM_S2008; case 1:return OSM_S2008R2; case 2:return OSM_S2012; case 3:return OSM_S2012R2; } return 0; }
+    if(major==10 && minor==0){ if(build==14393) return OSM_S2016; if(build==17763) return OSM_S2019; }
+    return 0;
+}
+unsigned wlu_family(unsigned os){
+    switch(os){ case OSM_S2003: case OSM_S2003R2: return OSM_XP; case OSM_S2008: return OSM_VISTA; case OSM_S2008R2: return OSM_W7;
+        case OSM_S2012: return OSM_W8; case OSM_S2012R2: return OSM_W81; case OSM_S2016: return OSM_W10_1607; case OSM_S2019: return OSM_W10_1809; }
+    return 0;
+}
 /* ---------- parser ---------- */
 static int hexval(int c){ if(c>='0'&&c<='9')return c-'0'; c=tolower(c); if(c>='a'&&c<='f')return c-'a'+10; return -1; }
 static int parse_hexbytes(const char *s, unsigned char *out, int max){
@@ -86,6 +97,9 @@ static unsigned os_bit(const char *t){
     if(!strcmp(t,"8"))return OSM_W8; if(!strcmp(t,"8.1"))return OSM_W81;
     if(!strcmp(t,"11-21h2"))return OSM_W11_21H2; if(!strcmp(t,"11-22h2"))return OSM_W11_22H2; if(!strcmp(t,"11-23h2"))return OSM_W11_23H2;
     if(!strcmp(t,"11-24h2"))return OSM_W11_24H2;
+    if(!strcmp(t,"2003"))return OSM_S2003; if(!strcmp(t,"2003r2"))return OSM_S2003R2; if(!strcmp(t,"2008"))return OSM_S2008;
+    if(!strcmp(t,"2008r2"))return OSM_S2008R2; if(!strcmp(t,"2012"))return OSM_S2012; if(!strcmp(t,"2012r2"))return OSM_S2012R2;
+    if(!strcmp(t,"2016"))return OSM_S2016; if(!strcmp(t,"2019"))return OSM_S2019;
     if(!strcmp(t,"10-1507"))return OSM_W10_1507;
     if(!strcmp(t,"10-1511"))return OSM_W10_1511;
     if(!strcmp(t,"10-1607"))return OSM_W10_1607;

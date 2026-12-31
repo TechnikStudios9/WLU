@@ -1,5 +1,5 @@
 dist/
-site/*.exe
 *.key
 *private*
-WLU-signing-key/
+signing-key.hex
+server/patchcheck

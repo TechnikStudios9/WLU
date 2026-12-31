@@ -44,5 +44,15 @@ int main(void){
     CHECK(wlu_os_from_version(10,0,26100)==OSM_W11_24H2);
     CHECK(wlu_os_from_version(10,0,26200)==0);      /* Windows 11 25H2 is NOT covered */
     CHECK(wlu_os_from_version(6,4,0)==0); CHECK(wlu_os_from_version(10,0,19042)==OSM_W10_20H2);
+    /* Windows Server bits */
+    CHECK(wlu_server_from_version(5,2,3790,0)==OSM_S2003); CHECK(wlu_server_from_version(5,2,3790,1)==OSM_S2003R2);
+    CHECK(wlu_server_from_version(6,0,6002,0)==OSM_S2008); CHECK(wlu_server_from_version(6,1,7601,0)==OSM_S2008R2);
+    CHECK(wlu_server_from_version(6,2,9200,0)==OSM_S2012); CHECK(wlu_server_from_version(6,3,9600,0)==OSM_S2012R2);
+    CHECK(wlu_server_from_version(10,0,14393,0)==OSM_S2016); CHECK(wlu_server_from_version(10,0,17763,0)==OSM_S2019);
+    CHECK(wlu_server_from_version(10,0,20348,0)==0); CHECK(wlu_server_from_version(10,0,26100,0)==0); CHECK(wlu_server_from_version(5,1,2600,0)==0);
+    CHECK(wlu_family(OSM_S2008R2)==OSM_W7 && wlu_family(OSM_S2003)==OSM_XP && wlu_family(OSM_W7)==0);
+    CHECK((OSM_CLIENT_ALL|OSM_SERVER_ALL)==OSM_ALL && (OSM_CLIENT_ALL&OSM_SERVER_ALL)==0);
+    { wlu_patch ps[2]; char er[100]; int n=wlu_parse("patch S-1\ntitle t\nos 2008r2 2012\narch x64\nfile x\nsha256-before 0000000000000000000000000000000000000000000000000000000000000000\nedit 0 00 -> 01\nend\n",ps,2,er,sizeof er);
+      CHECK(n==1); CHECK(ps[0].osmask==(OSM_S2008R2|OSM_S2012)); }
     printf(fails?"%d FAILED\n":"all tests passed\n",fails); return fails!=0;
 }

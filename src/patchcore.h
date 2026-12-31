@@ -25,7 +25,18 @@
 #define OSM_W10_20H2 524288u  /* build 19042 */
 #define OSM_W10_21H1 1048576u  /* build 19043 */
 #define OSM_W10_21H2 2097152u  /* build 19044 */
-#define OSM_ALL   4194303u  /* 22 bits */
+#define OSM_CLIENT_ALL 4194303u  /* bits 0-21: client Windows (XP..11) */
+/* Windows Server: distinct bits, selected only when the product type is not "workstation". */
+#define OSM_S2003   4194304u    /* 5.2 server */
+#define OSM_S2003R2 8388608u    /* 5.2 server with SM_SERVERR2 */
+#define OSM_S2008   16777216u   /* 6.0 server */
+#define OSM_S2008R2 33554432u   /* 6.1 server */
+#define OSM_S2012   67108864u   /* 6.2 server */
+#define OSM_S2012R2 134217728u  /* 6.3 server */
+#define OSM_S2016   268435456u  /* 10.0 build 14393 server */
+#define OSM_S2019   536870912u  /* 10.0 build 17763 server */
+#define OSM_SERVER_ALL 1069547520u
+#define OSM_ALL   1073741823u  /* 30 bits */
 
 #define WLU_MAX_EDITS 16
 #define WLU_MAX_PATCHES 64
@@ -53,6 +64,10 @@ enum { WLU_APPLIED = 0, WLU_ALREADY = 1, WLU_NOTAPPLICABLE = 2, WLU_RESULT_BAD =
 
 /* Maps an NT version (as returned by RtlGetVersion) to exactly one OSM_* bit, or 0 if unsupported. */
 unsigned wlu_os_from_version(unsigned major, unsigned minor, unsigned build);
+/* Server OS bit for a NT version when the product type is not workstation (r2 = GetSystemMetrics(SM_SERVERR2) != 0); 0 if not a supported server. */
+unsigned wlu_server_from_version(unsigned major, unsigned minor, unsigned build, int r2);
+/* The client OSM_* bit a server shares its hardening settings with (XP for 2003, Vista for 2008, ...); returns 0 for client bits. */
+unsigned wlu_family(unsigned os);
 void wlu_sha256(const unsigned char *data, size_t n, unsigned char out[32]);
 void wlu_hex(const unsigned char *d, size_t n, char *out);          /* out needs 2n+1 */
 int  wlu_parse(const char *text, wlu_patch *out, int max, char *err, size_t errlen);
