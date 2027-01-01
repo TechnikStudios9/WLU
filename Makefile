@@ -3,7 +3,7 @@
 CC      = i686-w64-mingw32-gcc
 WINDRES = i686-w64-mingw32-windres
 CFLAGS  = -O2 -Wall -Isrc/third_party -Isrc/gen -D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -Isrc
-LDFLAGS = -static -s -Wl,--subsystem,console:5.01 -Wl,--major-os-version,5 -Wl,--minor-os-version,1 -ladvapi32
+LDFLAGS = -static -s -Wl,--subsystem,console:5.01 -Wl,--major-os-version,5 -Wl,--minor-os-version,1 -ladvapi32 -lole32 -loleaut32 -luuid
 OUT = dist
 TARGETS = xp vista win7 win8 win81 win11-21h2 win11-22h2 win11-23h2 win11-24h2 win10-1507 win10-1511 win10-1607 win10-1703 win10-1709 win10-1803 win10-1809 win10-1903 win10-1909 win10-2004 win10-20h2 win10-21h1 win10-21h2 server2003 server2003r2 server2008 server2008r2 server2012 server2012r2 server2016 server2019
 
@@ -17,7 +17,7 @@ $(OUT)/res.o: src/wlu.rc src/wlu.manifest
 
 define BUILD
 $(OUT)/WLU-Setup-$(1).exe: src/wlu.c src/patchcore.c src/sigverify.c src/gen/pubkey.h $(OUT)/res.o
-	$(CC) $(CFLAGS) -DWLU_TARGET_MASK=$(2) -DWLU_TARGET_NAME='$(3)' -DWLU_TARGET_ID='"$(1)"' src/wlu.c src/patchcore.c src/wlufeat.c src/wluedition.c src/sigverify.c src/third_party/monocypher.c src/third_party/monocypher-ed25519.c $(OUT)/res.o -o $$@ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DWLU_TARGET_MASK=$(2) -DWLU_TARGET_NAME='$(3)' -DWLU_TARGET_ID='"$(1)"' src/wlu.c src/patchcore.c src/wlufeat.c src/wluedition.c src/wuupdate.c src/sigverify.c src/third_party/monocypher.c src/third_party/monocypher-ed25519.c $(OUT)/res.o -o $$@ $(LDFLAGS)
 endef
 $(eval $(call BUILD,xp,OSM_XP,"Windows XP"))
 $(eval $(call BUILD,vista,OSM_VISTA,"Windows Vista"))

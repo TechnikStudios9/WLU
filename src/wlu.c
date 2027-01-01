@@ -22,6 +22,7 @@
 #include "sigverify.h"
 #include "wlufeat.h"
 #include "wluedition.h"
+#include "wuupdate.h"
 #include <winhttp.h>
 
 #ifndef WLU_TARGET_MASK
@@ -458,20 +459,38 @@ static int cmd_feed_set(const char *url){
     return 1;
 }
 static int tool_exists(const char *n){ char b[MAX_PATH]; return SearchPathA(NULL,n,NULL,MAX_PATH,b,NULL)!=0; }
-static int run_tool(const char *cmd){ char c[400]; DWORD code=0; snprintf(c,sizeof c,"%s",cmd); say("  > %s",cmd); if(!run_wait(c,&code)){ say("    could not start"); return 0; } say("    exit code %lu",(unsigned long)code); return 1; }
-/* Asks Windows itself to update, then updates apps. WLU does not inject anything into Windows Update: Microsoft's updates still come from Microsoft. */
+static void wu_out(const char *l){ say("%s",l); }
+/* Real Windows Update: searches, downloads and installs through the Windows Update Agent API and reports Windows' own result codes. */
+static int cmd_wu_list(void){ int reboot=0; say("Windows Update (list only):"); return wlu_windows_update(0,wu_out,&reboot)==0; }
 static int cmd_system_update(void){
-    say("System update: asking Windows Update to check for, download and install updates.");
-    if(g_effmask & OSM_MODERN){
-        if(tool_exists("usoclient.exe")){ run_tool("usoclient.exe StartScan"); run_tool("usoclient.exe StartDownload"); run_tool("usoclient.exe StartInstall"); }
-        else say("  [skip] usoclient.exe not found");
-    } else if(tool_exists("wuauclt.exe")){
-        run_tool("wuauclt.exe /detectnow"); if(!(g_effmask&OSM_XP)) run_tool("wuauclt.exe /updatenow");
-    } else say("  [skip] wuauclt.exe not found");
-    say("  Progress and any restart request appear in Windows Update.");
-    if(tool_exists("winget.exe")) { say("Apps: updating installed apps with winget."); run_tool("winget.exe upgrade --all --silent --accept-package-agreements --accept-source-agreements"); }
-    else say("Apps: [skip] winget is not installed (it comes with App Installer on Windows 10 1809+ and Windows 11).");
-    return 1;
+    int reboot=0, rc; DWORD code=0; char c[400];
+    say("System update through the Windows Update Agent (the interface Windows Update itself uses):");
+    rc=wlu_windows_update(1,wu_out,&reboot);
+    say(rc==0?"Windows Update step finished.":"Windows Update step did NOT complete - see the message above; nothing is reported as done that was not.");
+    if(reboot) say("A restart is required to finish installing.");
+    if(tool_exists("winget.exe")){
+        say("Apps: running winget (note: winget often cannot run from a background/SYSTEM task; run this command from your own administrator session if it fails).");
+        snprintf(c,sizeof c,"winget.exe upgrade --all --silent --accept-package-agreements --accept-source-agreements");
+        if(run_wait(c,&code)) say("  winget exit code %lu%s",(unsigned long)code,code==0?"":" (non-zero: some apps were not updated)"); else say("  could not start winget");
+    } else say("Apps: [skip] winget is not installed (it comes with App Installer on Windows 10 1809+ and Windows 11).");
+    return rc==0;
+}
+static int patch_recorded(const char *id){
+    HKEY k; char key[96]; DWORD t,n; char v[2*MAX_PATH+2]; int r=0;
+    if(RegOpenKeyExA(HKEY_LOCAL_MACHINE,"SOFTWARE\\WLU\\Patches",0,KEY_READ|view_flag(0),&k)!=ERROR_SUCCESS) return 0;
+    n=sizeof v; r=RegQueryValueExA(k,id,NULL,&t,(LPBYTE)v,&n)==ERROR_SUCCESS;
+    if(!r){ snprintf(key,sizeof key,"%scache-",id); n=sizeof v; r=RegQueryValueExA(k,key,NULL,&t,(LPBYTE)v,&n)==ERROR_SUCCESS; }
+    RegCloseKey(k); return r;
+}
+/* What the Control Center shows as "WLU patches": every definition this PC has, and where it stands. */
+static int cmd_patch_list(void){
+    wlu_patch *ps=(wlu_patch*)calloc(WLU_MAX_PATCHES,sizeof *ps); int n,i,shown=0; load_patches(ps,&n);
+    say("WLU patch list for this PC (%d definition(s) loaded):",n);
+    for(i=0;i<n;i++){ const wlu_patch *p=&ps[i]; int applies=(p->osmask&g_osmask)&&!(p->arch==1&&g_is64)&&!(p->arch==2&&!g_is64);
+        const char *st=is_revoked(p->id)?"REVOKED":!applies?"not for this PC":patch_recorded(p->id)?"applied":"available";
+        say("  %-26s %-15s %s",p->id,st,p->title); shown++; }
+    if(!shown) say("  (none yet - set a feed with 'wlu feed-set <url>' and run 'wlu autoupdate')");
+    free(ps); return 1;
 }
 static int cmd_autoupdate(void){ int a=cmd_feed(NULL); int b=cmd_patches(); if(g_system) cmd_system_update(); return a&&b; }
 
@@ -645,9 +664,11 @@ int main(int argc,char **argv){
     else if(!strcmp(cmd,"features")) rc=!cmd_features(arg);
     else if(!strcmp(cmd,"feed")) rc=!cmd_feed(arg);
     else if(!strcmp(cmd,"feed-set")) rc=!cmd_feed_set(arg);
+    else if(!strcmp(cmd,"wu-list")) rc=!cmd_wu_list();
+    else if(!strcmp(cmd,"patch-list")) rc=!cmd_patch_list();
     else if(!strcmp(cmd,"system-update")){ if(!g_yes&&!confirm("Ask Windows Update to install updates and update apps now?")) return 1; rc=!cmd_system_update(); }
     else if(!strcmp(cmd,"autoupdate")) rc=!cmd_autoupdate();
     else if(!strcmp(cmd,"uninstall")){ if(!confirm("Revert all WLU changes?")) return 0; rc=!cmd_uninstall(); }
-    else { puts("Commands: install | apply | status | updates [dir] | features [install|check] | feed [url] | feed-set <url> [--system] | autoupdate [--system] | system-update | uninstall | hash <file>\nOptions:  --yes --strict --without <id> --media <dir> --step <id> --force --ignore-warnings --allow-unsigned (testing only)"); rc=1; }
+    else { puts("Commands: install | apply | status | updates [dir] | features [install|check] | feed [url] | feed-set <url> [--system] | autoupdate [--system] | system-update | wu-list | patch-list | uninstall | hash <file>\nOptions:  --yes --strict --without <id> --media <dir> --step <id> --force --ignore-warnings --allow-unsigned (testing only)"); rc=1; }
     if(g_log) fclose(g_log); return rc;
 }

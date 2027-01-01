@@ -14,9 +14,9 @@
 enum { K_WLU = 1, K_WLU2 = 2 };
 typedef struct { int kind; int installed; char path[MAX_PATH]; char ver[48]; } item;
 static item g_it[MAXI]; static int g_n;
-static HWND hMain, hList, hOut, hUrl, hBtn[10]; static HFONT hFont;
+static HWND hMain, hList, hOut, hUrl, hBtn[13]; static HFONT hFont;
 static volatile LONG g_busy;
-enum { ID_LIST = 100, ID_OUT, ID_URL, B_SCAN = 200, B_STATUS, B_UPDATE, B_APPLY, B_FEAT, B_TASK, B_FEED, B_INST, B_UNINST, B_OPEN, B_COUNT };
+enum { ID_LIST = 100, ID_OUT, ID_URL, B_SCAN = 200, B_STATUS, B_UPDATE, B_APPLY, B_FEAT, B_TASK, B_FEED, B_INST, B_UNINST, B_OPEN, B_PLIST, B_WLIST, B_WINST, B_COUNT };
 #define WM_OUT (WM_APP + 1)
 #define WM_DONE (WM_APP + 2)
 
@@ -113,6 +113,10 @@ static void on_button(int id) {
         return; }
     switch (id) {
     case B_STATUS: run_cmd(it->path, "status"); break;
+    case B_PLIST: if (it->kind == K_WLU) run_cmd(it->path, "patch-list"); else say("WLU2 does not have a patch list yet."); break;
+    case B_WLIST: if (it->kind == K_WLU) run_cmd(it->path, "wu-list"); else say("Windows Update listing needs WLU (Windows XP and newer)."); break;
+    case B_WINST: if (it->kind != K_WLU) { say("Installing Windows updates needs WLU (Windows XP and newer)."); break; }
+        if (ask("Ask Windows Update to download and install all pending updates now, and update apps with winget if it is installed?\n\nThis can take a long time and may need a restart.")) run_cmd(it->path, "system-update --yes"); break;
     case B_UPDATE: if (ask("Download the signed patch feed and apply new patches now?\n\nPatches are only applied if their signature verifies.")) run_cmd(it->path, "autoupdate --yes"); break;
     case B_APPLY: if (ask("Re-apply WLU's hardening settings and installed patches?")) run_cmd(it->path, "apply --yes"); break;
     case B_FEAT: if (it->kind == K_WLU) run_cmd(it->path, "features"); else run_cmd(it->path, "features"); break;
@@ -127,14 +131,14 @@ static void on_button(int id) {
 static LRESULT CALLBACK wp(HWND h, UINT m, WPARAM w, LPARAM l) {
     switch (m) {
     case WM_CREATE: {
-        static const char *L[] = { "Rescan", "Status", "Update now", "Re-apply", "Feature updates", "Auto-update task", "Set feed", "Install", "Uninstall", "Open folder" };
+        static const char *L[] = { "Rescan", "Status", "Update now", "Re-apply", "Feature updates", "Auto-update task", "Set feed", "Install", "Uninstall", "Open folder", "WLU patches", "Windows updates", "Install Windows updates" };
         int i; hMain = h; hFont = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
         CreateWindowA("STATIC", "WLU found on this PC (WLU 2000-era installs show as WLU2):", WS_CHILD | WS_VISIBLE, 10, 8, 560, 16, h, NULL, NULL, NULL);
         hList = CreateWindowExA(WS_EX_CLIENTEDGE, "LISTBOX", "", WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | LBS_NOTIFY, 10, 28, 660, 110, h, (HMENU)ID_LIST, NULL, NULL);
-        for (i = 0; i < 10; i++) hBtn[i] = CreateWindowA("BUTTON", L[i], WS_CHILD | WS_VISIBLE | WS_TABSTOP, 10 + (i % 5) * 133, 146 + (i / 5) * 30, 128, 26, h, (HMENU)(INT_PTR)(B_SCAN + i), NULL, NULL);
-        CreateWindowA("STATIC", "Feed URL:", WS_CHILD | WS_VISIBLE, 10, 212, 60, 16, h, NULL, NULL, NULL);
-        hUrl = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", "http://", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 72, 208, 598, 22, h, (HMENU)ID_URL, NULL, NULL);
-        hOut = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", "", WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL, 10, 238, 660, 200, h, (HMENU)ID_OUT, NULL, NULL);
+        for (i = 0; i < 13; i++) hBtn[i] = CreateWindowA("BUTTON", L[i], WS_CHILD | WS_VISIBLE | WS_TABSTOP, 10 + (i % 5) * 133, 146 + (i / 5) * 30, 128, 26, h, (HMENU)(INT_PTR)(B_SCAN + i), NULL, NULL);
+        CreateWindowA("STATIC", "Feed URL:", WS_CHILD | WS_VISIBLE, 10, 242, 60, 16, h, NULL, NULL, NULL);
+        hUrl = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", "http://", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 72, 238, 598, 22, h, (HMENU)ID_URL, NULL, NULL);
+        hOut = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", "", WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL, 10, 268, 660, 200, h, (HMENU)ID_OUT, NULL, NULL);
         { HWND c = GetWindow(h, GW_CHILD); for (; c; c = GetWindow(c, GW_HWNDNEXT)) SendMessageA(c, WM_SETFONT, (WPARAM)hFont, TRUE); }
         SendMessageA(hOut, EM_SETLIMITTEXT, 1000000, 0);
         say("WLU Control Center. Scanning is read-only; nothing changes until you press an action and confirm.\n"); do_scan(); return 0; }
@@ -149,7 +153,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE hp, LPSTR cl, int sh) {
     WNDCLASSA wc; MSG m; HWND h; (void)hp; (void)cl;
     memset(&wc, 0, sizeof wc); wc.lpfnWndProc = wp; wc.hInstance = hi; wc.hCursor = LoadCursor(NULL, IDC_ARROW); wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1); wc.lpszClassName = "WLUCC";
     RegisterClassA(&wc);
-    h = CreateWindowA("WLUCC", "WLU Control Center", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, CW_USEDEFAULT, CW_USEDEFAULT, 698, 484, NULL, NULL, hi, NULL);
+    h = CreateWindowA("WLUCC", "WLU Control Center", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, CW_USEDEFAULT, CW_USEDEFAULT, 698, 514, NULL, NULL, hi, NULL);
     ShowWindow(h, sh); UpdateWindow(h);
     while (GetMessageA(&m, NULL, 0, 0) > 0) { if (!IsDialogMessageA(h, &m)) { TranslateMessage(&m); DispatchMessageA(&m); } }
     return 0;
